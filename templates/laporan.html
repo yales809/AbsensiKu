@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Laporan — {{ jenis|capitalize }}{% endblock %}
+{% block topbar_title %}<i class="fa fa-file-lines" style="color:var(--purple);margin-right:.5rem;"></i> Laporan Sekolah{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Laporan Sekolah</div>
+    <div class="page-sub">Data monitoring untuk Kepala Sekolah</div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <a href="{{ url_for('laporan', jenis='absensi') }}" class="tab-btn {% if jenis=='absensi' %}active{% endif %}">
+    <i class="fa fa-clipboard-list"></i> Absensi
+  </a>
+  <a href="{{ url_for('laporan', jenis='siswa') }}" class="tab-btn {% if jenis=='siswa' %}active{% endif %}">
+    <i class="fa fa-users"></i> Siswa
+  </a>
+  <a href="{{ url_for('laporan', jenis='guru') }}" class="tab-btn {% if jenis=='guru' %}active{% endif %}">
+    <i class="fa fa-chalkboard-user"></i> Guru
+  </a>
+</div>
+
+<!-- ════ ABSENSI ════ -->
+{% if jenis == 'absensi' %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body" style="padding:.9rem 1.4rem;">
+    <form method="GET" style="display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;">
+      <input type="hidden" name="jenis" value="absensi">
+      <div class="form-group" style="min-width:180px;margin-bottom:0;">
+        <label class="form-label">Bulan</label>
+        <input type="month" class="form-control" name="bulan" value="{{ data.bulan }}">
+      </div>
+      <button type="submit" class="btn btn-purple"><i class="fa fa-search"></i> Tampilkan</button>
+      <a href="{{ url_for('kepsek_export_word', jenis='absensi', bulan=data.bulan) }}" class="btn-print">
+        <i class="fa fa-file-word"></i> Export Word
+      </a>
+      <a href="{{ url_for('kepsek_export', bulan=data.bulan) }}" class="btn btn-success">
+        <i class="fa fa-file-csv"></i> Export CSV
+      </a>
+    </form>
+  </div>
+</div>
+
+{% if data.rekap %}
+<div class="stat-grid" style="margin-bottom:1.25rem;">
+  {% for r in data.rekap %}
+  <div class="stat-card">
+    <div class="stat-icon bg-{{ 'green' if r.status=='Hadir' else 'amber' if r.status=='Izin' else 'cyan' if r.status=='Sakit' else 'red' }}">
+      <i class="fa fa-{{ 'check' if r.status=='Hadir' else 'file' if r.status=='Izin' else 'heart-pulse' if r.status=='Sakit' else 'xmark' }} c-{{ 'green' if r.status=='Hadir' else 'amber' if r.status=='Izin' else 'cyan' if r.status=='Sakit' else 'red' }}"></i>
+    </div>
+    <div><div class="stat-val c-{{ 'green' if r.status=='Hadir' else 'amber' if r.status=='Izin' else 'cyan' if r.status=='Sakit' else 'red' }}">{{ r.n }}</div><div class="stat-lbl">{{ r.status }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Detail Absensi — {{ data.bulan }}</span>
+    <span class="badge badge-purple">{{ data.absensi|length }} data</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Tanggal</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th></tr></thead>
+      <tbody>
+        {% if data.absensi %}
+          {% for ab in data.absensi %}
+          <tr>
+            <td>{{ loop.index }}</td><td>{{ ab.tanggal }}</td>
+            <td><strong>{{ ab.sn }}</strong></td><td>{{ ab.kn }}</td>
+            <td><span class="badge badge-{{ ab.status|lower }}">{{ ab.status }}</span></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text-muted);">
+            <i class="fa fa-clipboard-list" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Tidak ada data absensi bulan {{ data.bulan }}.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════ SISWA ════ -->
+{% elif jenis == 'siswa' %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+  <a href="{{ url_for('kepsek_export_word', jenis='siswa') }}" class="btn-print">
+    <i class="fa fa-file-word"></i> Export Word
+  </a>
+</div>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Statistik Kehadiran Siswa</span>
+    <span class="badge badge-blue">{{ data.siswa|length }} siswa</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Nama</th><th>NISN</th><th>JK</th><th>Kelas</th>
+        <th style="color:var(--green);">Hadir</th><th style="color:var(--amber);">Izin</th>
+        <th style="color:var(--cyan);">Sakit</th><th style="color:var(--red);">Alfa</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        {% if data.siswa %}
+          {% for s in data.siswa %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ s.nama }}</strong></td>
+            <td><code class="code-tag">{{ s.nisn or '—' }}</code></td>
+            <td>
+              <span class="badge {% if s.jenis_kelamin=='L' %}badge-blue{% else %}badge-purple{% endif %}">
+                {{ 'L' if s.jenis_kelamin=='L' else 'P' }}
+              </span>
+            </td>
+            <td><span class="badge badge-blue">{{ s.kn }}</span></td>
+            <td><strong style="color:var(--green);">{{ s.hadir or 0 }}</strong></td>
+            <td><strong style="color:var(--amber);">{{ s.izin or 0 }}</strong></td>
+            <td><strong style="color:var(--cyan);">{{ s.sakit or 0 }}</strong></td>
+            <td><strong style="color:var(--red);">{{ s.alfa or 0 }}</strong></td>
+            <td>{{ s.total or 0 }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="10" style="text-align:center;padding:2.5rem;color:var(--text-muted);">Belum ada data.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════ GURU ════ -->
+{% elif jenis == 'guru' %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+  <a href="{{ url_for('kepsek_export_word', jenis='guru') }}" class="btn-print">
+    <i class="fa fa-file-word"></i> Export Word
+  </a>
+</div>
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Data Seluruh Guru</span>
+    <span class="badge badge-purple">{{ data.guru|length }} guru</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Guru</th><th>NIP</th><th>Jabatan</th><th>Username</th><th>Peran</th><th>Kelas Wali</th></tr></thead>
+      <tbody>
+        {% if data.guru %}
+          {% for g in data.guru %}
+          <tr>
+            <td>{{ loop.index }}</td><td><strong>{{ g.nama }}</strong></td>
+            <td>{{ g.nip or '—' }}</td><td>{{ g.jabatan or '—' }}</td>
+            <td><code class="code-tag">{{ g.username }}</code></td>
+            <td>{% if g.role=='kepsek' %}<span class="badge badge-purple">Kepala Sekolah</span>
+            {% else %}<span class="badge" style="background:var(--cyan-light);color:var(--cyan);">Wali Kelas</span>{% endif %}</td>
+            <td>{{ g.kn or '—' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-muted);">Belum ada data.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

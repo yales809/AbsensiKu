@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Kepala Sekolah{% endblock %}
+{% block topbar_title %}<i class="fa fa-chart-pie" style="color:var(--purple);margin-right:.5rem;"></i> Dashboard{% endblock %}
+{% block content %}
+<div class="hero-strip hero-kepsek">
+  <div>
+    <div class="hero-title">{{ session.nama }}</div>
+    <div class="hero-sub">{{ session.jabatan or 'Kepala Sekolah' }} &mdash; {{ today }}</div>
+  </div>
+  <div class="hero-icon">&#127891;</div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-icon bg-blue"><i class="fa fa-users c-blue" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-blue">{{ stats.siswa }}</div><div class="stat-lbl">Total Siswa</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-cyan"><i class="fa fa-school c-cyan" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-cyan">{{ stats.kelas }}</div><div class="stat-lbl">Total Kelas</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-purple"><i class="fa fa-chalkboard-user c-purple" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-purple">{{ stats.guru }}</div><div class="stat-lbl">Wali Kelas</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-green"><i class="fa fa-clipboard c-green" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-green">{{ stats.total_absensi }}</div><div class="stat-lbl">Total Absensi</div></div></div>
+</div>
+
+<!-- Absensi hari ini -->
+{% if absensi_hari %}
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-header">
+    <span class="card-title"><i class="fa fa-calendar-day" style="color:var(--purple);margin-right:.5rem;"></i>Absensi Hari Ini</span>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+      {% for a in absensi_hari %}
+      <div style="display:flex;align-items:center;gap:.6rem;">
+        <span class="badge badge-{{ a.status|lower }}" style="font-size:.8rem;padding:.3rem .8rem;">{{ a.status }}</span>
+        <span style="font-size:1.2rem;font-weight:800;color:var(--text);">{{ a.n }}</span>
+        <span style="font-size:.8rem;color:var(--text-muted);">siswa</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Akses laporan -->
+<div class="quick-grid" style="margin-bottom:1.5rem;">
+  <a href="{{ url_for('laporan', jenis='absensi') }}" class="quick-card">
+    <div class="quick-card-icon bg-purple"><i class="fa fa-clipboard-list c-purple"></i></div>
+    <div class="quick-card-title">Laporan Absensi</div>
+    <div class="quick-card-sub">Rekap per bulan</div>
+  </a>
+  <a href="{{ url_for('laporan', jenis='siswa') }}" class="quick-card">
+    <div class="quick-card-icon bg-blue"><i class="fa fa-users c-blue"></i></div>
+    <div class="quick-card-title">Laporan Siswa</div>
+    <div class="quick-card-sub">Statistik per siswa</div>
+  </a>
+  <a href="{{ url_for('laporan', jenis='guru') }}" class="quick-card">
+    <div class="quick-card-icon bg-cyan"><i class="fa fa-chalkboard-user c-cyan"></i></div>
+    <div class="quick-card-title">Laporan Guru</div>
+    <div class="quick-card-sub">Data wali kelas</div>
+  </a>
+  <a href="{{ url_for('profil_kepsek') }}" class="quick-card">
+    <div class="quick-card-icon" style="background:var(--green-light);"><i class="fa fa-id-card c-green"></i></div>
+    <div class="quick-card-title">Profil Saya</div>
+    <div class="quick-card-sub">Edit nama &amp; jabatan</div>
+  </a>
+</div>
+
+{% if rekap %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa fa-chart-bar" style="color:var(--purple);margin-right:.5rem;"></i>Rekap Absensi 7 Hari Terakhir</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tanggal</th><th>Status</th><th>Jumlah</th></tr></thead>
+      <tbody>
+        {% for r in rekap %}
+        <tr>
+          <td>{{ r.tanggal }}</td>
+          <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+          <td><strong>{{ r.n }}</strong> siswa</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Data Kelas{% endblock %}
+{% block topbar_title %}<i class="fa fa-school" style="color:var(--cyan);margin-right:.5rem;"></i> Data Kelas{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Data Kelas</div>
+    <div class="page-sub">{{ kelas_list|length }} kelas terdaftar</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('mTambah')">
+    <i class="fa fa-plus"></i> Tambah Kelas
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Kelas</th><th>Tingkat</th><th>Jumlah Siswa</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% if kelas_list %}
+          {% for k in kelas_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ k.nama }}</strong></td>
+            <td><span class="badge badge-blue">Kelas {{ k.tingkat }}</span></td>
+            <td>
+              <span style="font-weight:700;color:var(--primary);">{{ k.jml }}</span>
+              <span style="color:var(--text-muted);font-size:.78rem;"> siswa</span>
+            </td>
+            <td>
+              <div style="class="action-group"">
+                <button class="btn-action btn-edit" onclick="openEdit({{ k.id }},'{{ k.nama }}','{{ k.tingkat }}')">
+                  <i class="fa fa-pen"></i> Edit
+                </button>
+                <a href="{{ url_for('admin_kelas_hapus', id=k.id) }}" class="btn-action btn-delete"
+                   onclick="return confirm('Hapus kelas {{ k.nama }}?')">
+                  <i class="fa fa-trash"></i> Hapus
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fa fa-school" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Belum ada data kelas.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal-backdrop" id="mTambah">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-plus" style="color:var(--primary);"></i> Tambah Kelas</h3>
+      <button class="modal-close" onclick="closeModal('mTambah')">&#10005;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_kelas_tambah') }}">
+      <div class="form-group"><label class="form-label">Nama Kelas *</label><input class="form-control" name="nama" placeholder="cth: Kelas 7A" required></div>
+      <div class="form-group"><label class="form-label">Tingkat *</label>
+        <select class="form-control" name="tingkat" required>
+          <option value="">-- Pilih --</option>
+          {% for i in range(1,7) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mTambah')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal-backdrop" id="mEdit">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-pen" style="color:var(--primary);"></i> Edit Kelas</h3>
+      <button class="modal-close" onclick="closeModal('mEdit')">&#10005;</button>
+    </div>
+    <form method="POST" id="formEdit">
+      <div class="form-group"><label class="form-label">Nama Kelas *</label><input class="form-control" name="nama" id="eNama" required></div>
+      <div class="form-group"><label class="form-label">Tingkat *</label>
+        <select class="form-control" name="tingkat" id="eTingkat" required>
+          {% for i in range(1,7) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mEdit')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Perbarui</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openEdit(id,nama,tingkat){
+  document.getElementById('formEdit').action='/admin/kelas/edit/'+id;
+  document.getElementById('eNama').value=nama;
+  document.getElementById('eTingkat').value=tingkat;
+  openModal('mEdit');
+}
+</script>
+{% endblock %}

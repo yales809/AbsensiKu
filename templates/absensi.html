@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Input Absensi — {{ kelas.nama }}{% endblock %}
+{% block topbar_title %}<i class="fa fa-pen-to-square" style="color:var(--cyan);margin-right:.5rem;"></i> Input Absensi{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Input Absensi</div>
+    <div class="page-sub">{{ kelas.nama }} &mdash; {{ session.nama }}</div>
+  </div>
+  <a href="{{ url_for('lihat_absensi') }}" class="btn btn-ghost">
+    <i class="fa fa-arrow-left"></i> Lihat Rekap
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa fa-calendar-day" style="color:var(--cyan);margin-right:.5rem;"></i>Form Absensi Harian</span>
+    {% if existing %}<span class="badge" style="background:var(--amber-light);color:var(--amber);"><i class="fa fa-rotate"></i> Update Mode</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('input_absensi') }}">
+      <div class="form-group" style="max-width:240px;margin-bottom:1.5rem;">
+        <label class="form-label"><i class="fa fa-calendar"></i> Tanggal Absensi</label>
+        <input type="date" class="form-control" name="tanggal" value="{{ today }}" required>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px;">#</th>
+              <th>Nama Siswa</th>
+              <th>Status Kehadiran</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in siswa_list %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <strong>{{ s.nama }}</strong>
+                {% if s.nisn %}<div style="font-size:.72rem;color:var(--text-muted);">{{ s.nisn }}</div>{% endif %}
+              </td>
+              <td>
+                <div class="status-group">
+                  {% set cur = existing.get(s.id,'') %}
+                  <input type="radio" class="radio-status" id="h{{s.id}}" name="status_{{s.id}}" value="Hadir" {% if cur=='Hadir' %}checked{% endif %}>
+                  <label for="h{{s.id}}" class="radio-label hadir">Hadir</label>
+
+                  <input type="radio" class="radio-status" id="i{{s.id}}" name="status_{{s.id}}" value="Izin" {% if cur=='Izin' %}checked{% endif %}>
+                  <label for="i{{s.id}}" class="radio-label izin">Izin</label>
+
+                  <input type="radio" class="radio-status" id="s{{s.id}}" name="status_{{s.id}}" value="Sakit" {% if cur=='Sakit' %}checked{% endif %}>
+                  <label for="s{{s.id}}" class="radio-label sakit">Sakit</label>
+
+                  <input type="radio" class="radio-status" id="a{{s.id}}" name="status_{{s.id}}" value="Alfa" {% if cur=='Alfa' %}checked{% endif %}>
+                  <label for="a{{s.id}}" class="radio-label alfa">Alfa</label>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" onclick="setAll('Hadir')">
+          <i class="fa fa-check-double"></i> Semua Hadir
+        </button>
+        <button type="submit" class="btn btn-cyan">
+          <i class="fa fa-save"></i> Simpan Absensi
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const map={'Hadir':'h','Izin':'i','Sakit':'s','Alfa':'a'};
+function setAll(st){
+  const prefix = map[st];
+  document.querySelectorAll('.radio-status').forEach(el => {
+    if(el.id.startsWith(prefix)){
+      el.checked = true;
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    } else {
+      el.checked = false;
+    }
+  });
+}
+</script>
+{% endblock %}

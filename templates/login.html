@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>SiAbsen — Sistem Absensi Sekolah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Poppins',sans-serif;display:flex;background:#0a1628;}
+
+/* ═══════════════════════════════════════
+   SCENE — LEFT (animasi tetap sama)
+═══════════════════════════════════════ */
+.scene{
+  flex:1;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,
+    #020710 0%,#040e20 12%,#071833 28%,#0b2448 45%,
+    #0d3258 58%,#105038 72%,#0d4430 85%,#0b3826 100%
+  );
+}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);}
+@keyframes twinkle{0%,100%{opacity:.05;transform:scale(1);}50%{opacity:1;transform:scale(2);}}
+.shoot{position:absolute;height:2px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));animation:shoot 8s linear infinite;opacity:0;}
+@keyframes shoot{0%{opacity:0;transform:translateX(0) translateY(0);}5%{opacity:1;}15%{opacity:0;transform:translateX(400px) translateY(200px);}100%{opacity:0;}}
+.moon{position:absolute;top:6%;right:14%;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffef5,#fde98a 45%,#f5c842 75%,#d4a520);box-shadow:0 0 0 2px rgba(253,233,138,.15),0 0 30px 15px rgba(245,200,66,.3),0 0 80px 35px rgba(245,200,66,.15),0 0 140px 60px rgba(245,200,66,.06);animation:moonFloat 10s ease-in-out infinite;}
+@keyframes moonFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+.moon-c{position:absolute;border-radius:50%;background:rgba(0,0,0,.1);}
+.moon::after{content:'';position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(253,233,138,.12) 40%,transparent 70%);animation:moonGlow 4s ease-in-out infinite;}
+@keyframes moonGlow{0%,100%{opacity:.6;}50%{opacity:1;}}
+.cloud{position:absolute;border-radius:999px;background:rgba(255,255,255,.04);animation:cloudDrift var(--cd,60s) linear infinite var(--cdl,0s);}
+@keyframes cloudDrift{0%{transform:translateX(-200px);}100%{transform:translateX(120vw);}}
+.brand{position:absolute;top:5.5%;left:50%;transform:translateX(-50%);text-align:center;z-index:10;pointer-events:none;white-space:nowrap;}
+.brand-name{font-size:3.4rem;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,#ffffff 0%,#a8d4ff 50%,#ffffff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 4px 24px rgba(100,180,255,.4));line-height:1;}
+.brand-sub{font-size:.68rem;font-weight:600;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:.5rem;}
+.brand-dots{color:rgba(255,255,255,.25);}
+.fi{position:absolute;font-size:20px;user-select:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));animation:fi var(--fd,6s) ease-in-out infinite var(--fdl,0s);opacity:.85;}
+@keyframes fi{0%,100%{transform:translateY(0) rotate(var(--r0,0deg)) scale(1);}50%{transform:translateY(-26px) rotate(var(--r1,8deg)) scale(1.05);}}
+.scene-svg{position:absolute;bottom:0;left:0;width:100%;height:82%;display:block;}
+@keyframes grassSway{0%,100%{transform:rotate(-1deg) scaleX(.98);}50%{transform:rotate(1deg) scaleX(1.02);}}
+
+/* ═══════════════════════════════════════
+   LOGIN PANEL — RIGHT (premium compact)
+═══════════════════════════════════════ */
+.login-panel{
+  width:320px;flex-shrink:0;
+  background:rgba(8,16,36,.75);
+  backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:22px;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:1rem 1.4rem 1.1rem;
+  margin:1.2rem 1.2rem 1.2rem 0;
+  max-height:calc(100vh - 2.4rem);
+  overflow:hidden;
+  position:relative;z-index:20;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,.15),
+    0 16px 48px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,255,255,.09);
+}
+
+/* School header */
+.school-card{
+  display:flex;align-items:center;gap:.65rem;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;
+  padding:.5rem .75rem;margin-bottom:.6rem;
+}
+.sc-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#0c3d6e,#1d7fc4);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  box-shadow:0 3px 12px rgba(29,127,196,.35);}
+.sc-name{font-size:.78rem;font-weight:700;color:#e8f4ff;line-height:1.3;}
+.sc-sub{font-size:.58rem;color:rgba(172,216,255,.7);margin-top:.08rem;}
+
+/* Flash */
+.f-alert{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:10px;font-size:.72rem;font-weight:500;margin-bottom:.7rem;}
+.f-success{background:rgba(34,197,94,.15);color:#bbf7d0;border:1px solid rgba(34,197,94,.25);}
+.f-danger {background:rgba(239,68,68,.15); color:#fecaca;border:1px solid rgba(239,68,68,.25);}
+.f-warning{background:rgba(234,179,8,.15); color:#fef08a;border:1px solid rgba(234,179,8,.25);}
+
+/* Greeting */
+.greeting{font-size:1.2rem;font-weight:800;letter-spacing:-.3px;color:#f0f8ff;line-height:1.25;margin-bottom:.12rem;}
+.greeting-wave{display:inline-block;animation:wave 2.5s ease-in-out infinite;}
+@keyframes wave{0%,100%{transform:rotate(0);}25%{transform:rotate(20deg);}75%{transform:rotate(-10deg);}}
+.greeting-sub{font-size:.7rem;color:rgba(172,216,255,.6);margin-bottom:.9rem;}
+
+/* Role tabs */
+.role-tabs{
+  display:flex;gap:.2rem;
+  background:rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;padding:.2rem;margin-bottom:.65rem;
+}
+.role-tab{
+  flex:1;border:none;border-radius:9px;
+  padding:.38rem .1rem;
+  font-family:'Poppins',sans-serif;font-size:.6rem;font-weight:600;
+  cursor:pointer;color:rgba(255,255,255,.38);
+  background:transparent;transition:all .2s ease;
+  line-height:1.4;text-align:center;
+}
+.role-tab i{display:block;font-size:.78rem;margin-bottom:.12rem;}
+.role-tab.active{
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  box-shadow:0 1px 6px rgba(0,0,0,.3), 0 0 0 1px rgba(255,255,255,.1);
+}
+.role-tab[data-role="admin"].active    {color:#7dd3fc;}
+.role-tab[data-role="walikelas"].active{color:#6ee7b7;}
+.role-tab[data-role="kepsek"].active   {color:#fde68a;}
+
+/* Inputs */
+.inp-lbl{
+  display:block;font-size:.58rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.65px;
+  color:rgba(172,216,255,.55);margin-bottom:.22rem;
+}
+.inp-wrap{position:relative;margin-bottom:.65rem;}
+.inp-icon{
+  position:absolute;left:.8rem;top:50%;transform:translateY(-50%);
+  color:rgba(255,255,255,.3);font-size:.76rem;pointer-events:none;transition:color .2s;
+}
+.inp-eye{
+  position:absolute;right:.8rem;top:50%;transform:translateY(-50%);
+  color:rgba(255,255,255,.3);cursor:pointer;font-size:.76rem;transition:color .2s;
+}
+.inp{
+  width:100%;
+  padding:.58rem .8rem .58rem 2.1rem;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:11px;
+  font-family:'Poppins',sans-serif;font-size:.78rem;
+  color:#e8f4ff;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.inp::placeholder{color:rgba(255,255,255,.25);}
+.inp:focus{
+  background:rgba(255,255,255,.11);
+  border-color:rgba(125,211,252,.45);
+  box-shadow:0 0 0 3px rgba(56,189,248,.1);
+}
+.inp:focus~.inp-icon,.inp-wrap:focus-within .inp-icon{color:rgba(125,211,252,.8);}
+
+/* Button */
+.btn-login{
+  width:100%;padding:.72rem;border:none;border-radius:12px;
+  font-family:'Poppins',sans-serif;font-size:.82rem;font-weight:700;
+  color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:.45rem;
+  transition:all .2s ease;position:relative;overflow:hidden;margin-top:.05rem;
+  letter-spacing:.2px;
+}
+.btn-login::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-login:hover::before{opacity:1;}
+.btn-login:hover{transform:translateY(-1px);}
+.btn-login:active{transform:translateY(0);opacity:.9;}
+.btn-login.admin  {background:linear-gradient(135deg,#0c4a80,#1a7dc9,#38bdf8);box-shadow:0 3px 16px rgba(29,127,196,.4);}
+.btn-login.admin:hover{box-shadow:0 6px 24px rgba(29,127,196,.5);}
+.btn-login.wali   {background:linear-gradient(135deg,#065f46,#059669,#34d399);box-shadow:0 3px 16px rgba(5,150,105,.38);}
+.btn-login.wali:hover{box-shadow:0 6px 24px rgba(5,150,105,.48);}
+.btn-login.kepsek {background:linear-gradient(135deg,#78350f,#b45309,#f59e0b);box-shadow:0 3px 16px rgba(180,83,9,.38);}
+.btn-login.kepsek:hover{box-shadow:0 6px 24px rgba(180,83,9,.48);}
+
+/* Dots */
+.dots{display:flex;justify-content:center;gap:.35rem;margin-top:.45rem;}
+.dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .3s ease;}
+.dot.active{background:rgba(125,211,252,.8);width:16px;border-radius:99px;}
+
+.lp-footer{
+  margin-top:.5rem;text-align:center;
+  font-size:.58rem;color:rgba(172,216,255,.25);
+  padding-top:.45rem;border-top:1px solid rgba(255,255,255,.07);line-height:1.6;
+}
+
+/* Responsive */
+@media(max-width:860px){
+  .scene{display:none;}
+  body{justify-content:center;background:linear-gradient(160deg,#050e1f,#08142a);overflow:auto;height:auto;min-height:100vh;}
+  .login-panel{width:100%;max-width:360px;border-radius:20px;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.45);margin:1.5rem 1rem;max-height:none;justify-content:flex-start;}
+}
+
+
+
+/* ═══════════════════════════════════════
+   MOBILE — Animasi tetap, panel overlay
+═══════════════════════════════════════ */
+@media (max-width: 1024px) {
+  html,body { height:100%; overflow:hidden; }
+
+  /* Scene jadi background penuh */
+  .scene {
+    position:fixed !important;
+    inset:0 !important;
+    width:100% !important;
+    height:100% !important;
+    flex:none !important;
+    z-index:0;
+  }
+
+  /* Panel mengapung di tengah di atas scene */
+  .login-panel {
+    position:fixed !important;
+    z-index:20 !important;
+    left:50% !important;
+    top:50% !important;
+    transform:translate(-50%,-50%) !important;
+    width:calc(100% - 2.4rem) !important;
+    max-width:360px !important;
+    margin:0 !important;
+    max-height:calc(100vh - 2rem) !important;
+    overflow-y:auto !important;
+    border-radius:20px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-panel {
+    width:calc(100% - 2rem) !important;
+    max-width:none !important;
+    padding:.9rem 1.1rem 1rem !important;
+    top:50% !important;
+    transform:translate(-50%,-50%) !important;
+  }
+  .sc-icon { width:32px; height:32px; font-size:.9rem; }
+  .sc-name { font-size:.75rem; }
+  .sc-sub  { font-size:.55rem; }
+  .greeting { font-size:1.05rem; }
+  .greeting-sub { font-size:.68rem; margin-bottom:.65rem; }
+  .role-tab { font-size:.58rem; padding:.32rem .1rem; }
+  .role-tab i { font-size:.72rem; }
+  .inp { font-size:.76rem; padding:.52rem .8rem .52rem 2rem; }
+  .inp-icon { font-size:.76rem; left:.75rem; }
+  .btn-login { padding:.68rem; font-size:.8rem; border-radius:11px; }
+  .lp-footer { font-size:.54rem; margin-top:.5rem; }
+  .dots { margin-top:.4rem; }
+}
+
+/* Layar sangat kecil (Android lama) */
+@media (max-width: 360px) {
+  .login-panel { padding:.75rem .9rem .85rem !important; }
+  .greeting { font-size:.95rem; }
+  .role-tabs { margin-bottom:.55rem; }
+  .inp-wrap { margin-bottom:.55rem; }
+}
+</style>
+</head>
+<body>
+<!-- ════════════════════════ SCENE ════════════════════════ -->
+<div class="scene" id="scene">
+
+  <!-- Stars -->
+  <div id="stars"></div>
+
+  <!-- Shooting stars -->
+  <div class="shoot" style="top:15%;left:10%;width:180px;animation-delay:2s;"></div>
+  <div class="shoot" style="top:25%;left:40%;width:120px;animation-delay:11s;"></div>
+  <div class="shoot" style="top:8%;left:60%;width:150px;animation-delay:18s;"></div>
+
+  <!-- Moon -->
+  <div class="moon">
+    <div class="moon-c" style="width:13px;height:13px;top:16%;left:18%;"></div>
+    <div class="moon-c" style="width:8px;height:8px;top:54%;left:65%;"></div>
+    <div class="moon-c" style="width:10px;height:10px;top:28%;left:56%;"></div>
+    <div class="moon-c" style="width:6px;height:6px;top:70%;left:28%;"></div>
+  </div>
+
+  <!-- Clouds -->
+  <div class="cloud" style="top:22%;left:-100px;width:180px;height:28px;--cd:90s;--cdl:0s;"></div>
+  <div class="cloud" style="top:32%;left:-200px;width:240px;height:20px;--cd:120s;--cdl:30s;"></div>
+  <div class="cloud" style="top:18%;left:-150px;width:130px;height:22px;--cd:75s;--cdl:55s;"></div>
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-name">SiAbsen</div>
+    <div class="brand-sub"><span class="brand-dots">✦</span> Sistem Absensi Digital <span class="brand-dots">✦</span></div>
+  </div>
+
+  <!-- Floating school items -->
+  <div class="fi" style="left:3.5%;top:26%;--fd:5.8s;--fdl:0s;--r0:-7deg;--r1:10deg;">📚</div>
+  <div class="fi" style="left:9%;top:17%;--fd:4.5s;--fdl:.8s;--r0:5deg;--r1:-9deg;font-size:18px;">🎒</div>
+  <div class="fi" style="left:17%;top:32%;--fd:6.5s;--fdl:.3s;--r0:-4deg;--r1:7deg;font-size:17px;">✏️</div>
+  <div class="fi" style="left:76%;top:20%;--fd:5s;--fdl:1.4s;--r0:4deg;--r1:-8deg;font-size:17px;">⭐</div>
+  <div class="fi" style="left:84%;top:11%;--fd:7s;--fdl:.7s;--r0:-3deg;--r1:9deg;font-size:16px;">⭐</div>
+  <div class="fi" style="left:70%;top:30%;--fd:6.2s;--fdl:2.1s;--r0:5deg;--r1:-6deg;font-size:16px;">🌿</div>
+  <div class="fi" style="left:89%;top:26%;--fd:5.3s;--fdl:1.9s;--r0:-5deg;--r1:8deg;font-size:15px;">✨</div>
+
+  <!-- ════ MAIN SVG SCENE ════ -->
+  <svg class="scene-svg" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Sky horizon glow -->
+      <radialGradient id="horizonGlow" cx="50%" cy="100%" r="60%">
+        <stop offset="0%" stop-color="#1a6b4a" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#1a6b4a" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Ground gradient -->
+      <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity=".9"/>
+        <stop offset="40%" stop-color="#15803d"/>
+        <stop offset="100%" stop-color="#0a4020"/>
+      </linearGradient>
+      <!-- Building wall -->
+      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f8f4ec"/>
+        <stop offset="100%" stop-color="#ede8da"/>
+      </linearGradient>
+      <!-- Roof gradient -->
+      <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#dc2626"/>
+        <stop offset="100%" stop-color="#991b1b"/>
+      </linearGradient>
+      <!-- Window glow -->
+      <radialGradient id="winGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fef9c3"/>
+        <stop offset="60%" stop-color="#fde68a"/>
+        <stop offset="100%" stop-color="#87ceeb"/>
+      </radialGradient>
+      <!-- Night light cone from windows -->
+      <radialGradient id="lightCone" cx="50%" cy="0%" r="100%">
+        <stop offset="0%" stop-color="#fde68a" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+      </radialGradient>
+      <!-- Tree gradient -->
+      <linearGradient id="treeGrad" x1=".3" y1="0" x2=".7" y2="1">
+        <stop offset="0%" stop-color="#166534"/>
+        <stop offset="100%" stop-color="#052e16"/>
+      </linearGradient>
+      <linearGradient id="treeGrad2" x1=".3" y1="0" x2=".7" y2="1">
+        <stop offset="0%" stop-color="#15803d"/>
+        <stop offset="100%" stop-color="#083014"/>
+      </linearGradient>
+      <!-- Skin -->
+      <radialGradient id="skin1" cx="45%" cy="38%" r="55%">
+        <stop offset="0%" stop-color="#fdd9a0"/>
+        <stop offset="100%" stop-color="#f4a261"/>
+      </radialGradient>
+      <radialGradient id="skin2" cx="45%" cy="38%" r="55%">
+        <stop offset="0%" stop-color="#fce8b0"/>
+        <stop offset="100%" stop-color="#f9c070"/>
+      </radialGradient>
+      <!-- Pole gradient -->
+      <linearGradient id="poleGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#9ca3af"/>
+        <stop offset="50%" stop-color="#e5e7eb"/>
+        <stop offset="100%" stop-color="#9ca3af"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Horizon glow -->
+    <ellipse cx="500" cy="370" rx="600" ry="180" fill="url(#horizonGlow)"/>
+
+    <!-- ════ MOUNTAINS BACK (deepest) ════ -->
+    <polygon points="0,370 90,148 180,370"     fill="#040c1c"/>
+    <polygon points="55,370 190,108 325,370"   fill="#060f22"/>
+    <polygon points="175,370 335,82 495,370"   fill="#07121e" opacity=".95"/>
+    <polygon points="360,370 535,118 710,370"  fill="#060d1a"/>
+    <polygon points="540,370 710,88 880,370"   fill="#040a16"/>
+    <polygon points="710,370 865,142 1020,370" fill="#050c1e"/>
+
+    <!-- ════ MOUNTAINS MID ════ -->
+    <polygon points="-5,370 105,195 215,370"  fill="#0c2952"/>
+    <polygon points="110,370 268,158 426,370" fill="#0d2f5a"/>
+    <polygon points="308,370 468,175 628,370" fill="#0c2952"/>
+    <polygon points="500,370 662,150 824,370" fill="#0d2f5a"/>
+    <polygon points="688,370 845,185 1005,370" fill="#0c2952"/>
+
+    <!-- Snow caps -->
+    <polygon points="226,202 268,158 310,202 293,215 243,215" fill="rgba(220,230,255,.62)"/>
+    <polygon points="420,218 462,175 504,218 486,232 438,232" fill="rgba(220,230,255,.55)"/>
+    <polygon points="620,195 662,150 704,195 686,208 638,208" fill="rgba(220,230,255,.62)"/>
+    <!-- Snow highlight -->
+    <polygon points="243,210 268,186 293,210" fill="rgba(255,255,255,.3)"/>
+    <polygon points="438,225 462,200 486,225" fill="rgba(255,255,255,.28)"/>
+    <polygon points="638,202 662,177 686,202" fill="rgba(255,255,255,.3)"/>
+
+    <!-- ════ MOUNTAINS FRONT ════ -->
+    <polygon points="-10,370 68,245 146,370"   fill="#0a2040"/>
+    <polygon points="44,370 148,218 252,370"   fill="#0b2545"/>
+    <polygon points="620,370 728,228 836,370"  fill="#0b2545"/>
+    <polygon points="700,370 818,245 936,370"  fill="#0a2040"/>
+    <polygon points="890,370 972,260 1055,370" fill="#091d3a"/>
+
+    <!-- ════ GROUND ════ -->
+    <rect x="0" y="368" width="1000" height="92" fill="url(#groundGrad)"/>
+    <!-- Ground top highlight -->
+    <rect x="0" y="368" width="1000" height="5" fill="rgba(74,222,128,.22)"/>
+    <!-- Ground mid line -->
+    <rect x="0" y="395" width="1000" height="65" fill="rgba(5,30,15,.4)"/>
+    <!-- Grass tufts -->
+    <g fill="rgba(74,222,128,.18)">
+      <ellipse cx="90" cy="370" rx="25" ry="5"/>
+      <ellipse cx="220" cy="370" rx="18" ry="4"/>
+      <ellipse cx="380" cy="370" rx="22" ry="5"/>
+      <ellipse cx="650" cy="370" rx="20" ry="4"/>
+      <ellipse cx="800" cy="370" rx="24" ry="5"/>
+      <ellipse cx="940" cy="370" rx="16" ry="4"/>
+    </g>
+
+    <!-- ════ TREES LEFT (layered, lush) ════ -->
+    <g>
+      <!-- Tree 1 -->
+      <g transform="translate(20,370) scale(.68)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-78 -25,0 25,0" fill="#083318" opacity=".9"/>
+        <polygon points="0,-62 -20,0 20,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-46 -16,0 16,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-32 -12,0 12,0" fill="#1a6b38" transform="translate(0,42)"/>
+      </g>
+      <!-- Tree 2 -->
+      <g transform="translate(55,370) scale(.78)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-82 -26,0 26,0" fill="#072e16" opacity=".9"/>
+        <polygon points="0,-65 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,17)"/>
+        <polygon points="0,-50 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-35 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <!-- Tree 3 -->
+      <g transform="translate(90,370) scale(.86)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-80 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-63 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-48 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-34 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <!-- Tree 4 -->
+      <g transform="translate(124,370) scale(.93)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-80 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-63 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-48 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-34 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <!-- Tree 5 -->
+      <g transform="translate(160,370) scale(1)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-82 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-65 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-50 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-36 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <!-- Tree 6 smaller -->
+      <g transform="translate(190,370) scale(.82)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-75 -24,0 24,0" fill="#082e16"/>
+        <polygon points="0,-58 -19,0 19,0" fill="url(#treeGrad)" transform="translate(0,15)"/>
+        <polygon points="0,-44 -15,0 15,0" fill="url(#treeGrad2)" transform="translate(0,28)"/>
+      </g>
+    </g>
+
+    <!-- ════ TREES RIGHT ════ -->
+    <g>
+      <g transform="translate(810,370) scale(.82)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-75 -24,0 24,0" fill="#082e16"/>
+        <polygon points="0,-58 -19,0 19,0" fill="url(#treeGrad)" transform="translate(0,15)"/>
+        <polygon points="0,-44 -15,0 15,0" fill="url(#treeGrad2)" transform="translate(0,28)"/>
+      </g>
+      <g transform="translate(840,370) scale(1)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-82 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-65 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-50 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-36 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <g transform="translate(875,370) scale(.93)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-80 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-63 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-48 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-34 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <g transform="translate(908,370) scale(.86)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-80 -26,0 26,0" fill="#082e16"/>
+        <polygon points="0,-63 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-48 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+        <polygon points="0,-34 -13,0 13,0" fill="#1a6b38" transform="translate(0,43)"/>
+      </g>
+      <g transform="translate(940,370) scale(.78)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-82 -26,0 26,0" fill="#072e16"/>
+        <polygon points="0,-65 -21,0 21,0" fill="url(#treeGrad)" transform="translate(0,17)"/>
+        <polygon points="0,-50 -17,0 17,0" fill="url(#treeGrad2)" transform="translate(0,30)"/>
+      </g>
+      <g transform="translate(968,370) scale(.68)">
+        <rect x="-5" y="0" width="10" height="18" rx="2" fill="#3d1f08"/>
+        <polygon points="0,-78 -25,0 25,0" fill="#083318"/>
+        <polygon points="0,-62 -20,0 20,0" fill="url(#treeGrad)" transform="translate(0,16)"/>
+        <polygon points="0,-46 -16,0 16,0" fill="url(#treeGrad2)" transform="translate(0,28)"/>
+      </g>
+    </g>
+
+    <!-- ════════════════════════════════
+         SCHOOL BUILDING — PREMIUM
+    ════════════════════════════════ -->
+    <!-- Building shadow/depth -->
+    <rect x="408" y="258" width="190" height="112" rx="3" fill="#000" opacity=".3" transform="translate(5,5)"/>
+    <!-- Foundation -->
+    <rect x="400" y="368" width="206" height="8" rx="2" fill="#c8baa0"/>
+    <!-- Main wall -->
+    <rect x="403" y="255" width="200" height="115" rx="3" fill="url(#wallGrad)" stroke="#d4c8b0" stroke-width="1.5"/>
+    <!-- Wall subtle brick lines -->
+    <line x1="403" y1="285" x2="603" y2="285" stroke="rgba(0,0,0,.04)" stroke-width="1"/>
+    <line x1="403" y1="318" x2="603" y2="318" stroke="rgba(0,0,0,.04)" stroke-width="1"/>
+    <line x1="503" y1="255" x2="503" y2="370" stroke="rgba(0,0,0,.03)" stroke-width="1"/>
+
+    <!-- Roof with detail -->
+    <polygon points="393,257 503,182 613,257" fill="url(#roofGrad)" stroke="#7f1d1d" stroke-width="1.5"/>
+    <!-- Roof ridge -->
+    <line x1="393" y1="257" x2="503" y2="182" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+    <!-- Roof tiles hint -->
+    <line x1="420" y1="250" x2="480" y2="204" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+    <line x1="447" y1="254" x2="503" y2="208" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+    <line x1="556" y1="250" x2="503" y2="204" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+    <line x1="582" y1="254" x2="525" y2="208" stroke="rgba(0,0,0,.07)" stroke-width="1"/>
+    <!-- Roof overhang bottom shadow -->
+    <line x1="393" y1="258" x2="613" y2="258" stroke="rgba(0,0,0,.2)" stroke-width="2"/>
+
+    <!-- Windows frame outer (shadow) -->
+    <!-- Row 1 -->
+    <rect x="417" y="270" width="28" height="24" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect x="455" y="270" width="28" height="24" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect x="523" y="270" width="28" height="24" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect x="561" y="270" width="28" height="24" rx="3" fill="rgba(0,0,0,.2)"/>
+    <!-- Windows lit up (night glow) -->
+    <rect x="416" y="269" width="28" height="24" rx="3" fill="url(#winGlow)" stroke="#b8860b" stroke-width="1"/>
+    <rect x="454" y="269" width="28" height="24" rx="3" fill="url(#winGlow)" stroke="#b8860b" stroke-width="1"/>
+    <rect x="522" y="269" width="28" height="24" rx="3" fill="url(#winGlow)" stroke="#b8860b" stroke-width="1"/>
+    <rect x="560" y="269" width="28" height="24" rx="3" fill="url(#winGlow)" stroke="#b8860b" stroke-width="1"/>
+    <!-- Window cross bars -->
+    <line x1="430" y1="269" x2="430" y2="293" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="416" y1="281" x2="444" y2="281" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="468" y1="269" x2="468" y2="293" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="454" y1="281" x2="482" y2="281" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="536" y1="269" x2="536" y2="293" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="522" y1="281" x2="550" y2="281" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="574" y1="269" x2="574" y2="293" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="560" y1="281" x2="588" y2="281" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+
+    <!-- Row 2 windows -->
+    <rect x="417" y="302" width="28" height="22" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect x="561" y="302" width="28" height="22" rx="3" fill="rgba(0,0,0,.2)"/>
+    <rect x="416" y="301" width="28" height="22" rx="3" fill="url(#winGlow)" opacity=".85" stroke="#b8860b" stroke-width="1"/>
+    <rect x="560" y="301" width="28" height="22" rx="3" fill="url(#winGlow)" opacity=".85" stroke="#b8860b" stroke-width="1"/>
+    <line x1="430" y1="301" x2="430" y2="323" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="416" y1="312" x2="444" y2="312" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="574" y1="301" x2="574" y2="323" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+    <line x1="560" y1="312" x2="588" y2="312" stroke="rgba(180,120,0,.4)" stroke-width=".8"/>
+
+    <!-- Window light cones (night glow on ground) -->
+    <ellipse cx="430" cy="370" rx="22" ry="6" fill="rgba(253,230,138,.12)"/>
+    <ellipse cx="468" cy="370" rx="22" ry="6" fill="rgba(253,230,138,.10)"/>
+    <ellipse cx="536" cy="370" rx="22" ry="6" fill="rgba(253,230,138,.10)"/>
+    <ellipse cx="574" cy="370" rx="22" ry="6" fill="rgba(253,230,138,.12)"/>
+
+    <!-- Door premium -->
+    <rect x="477" y="318" width="52" height="52" rx="5" fill="#5a2d0c" stroke="#3d1e07" stroke-width="2"/>
+    <!-- Door arch top -->
+    <path d="M477,328 Q503,314 529,328" fill="#5a2d0c" stroke="#3d1e07" stroke-width="1.5"/>
+    <!-- Door frame inner -->
+    <rect x="479" y="319" width="48" height="49" rx="4" fill="#6b3510"/>
+    <!-- Door panels -->
+    <rect x="482" y="324" width="19" height="16" rx="2" fill="rgba(0,0,0,.18)" stroke="rgba(0,0,0,.12)" stroke-width=".8"/>
+    <rect x="505" y="324" width="19" height="16" rx="2" fill="rgba(0,0,0,.18)" stroke="rgba(0,0,0,.12)" stroke-width=".8"/>
+    <rect x="482" y="344" width="19" height="20" rx="2" fill="rgba(0,0,0,.18)" stroke="rgba(0,0,0,.12)" stroke-width=".8"/>
+    <rect x="505" y="344" width="19" height="20" rx="2" fill="rgba(0,0,0,.18)" stroke="rgba(0,0,0,.12)" stroke-width=".8"/>
+    <!-- Door knob -->
+    <circle cx="501" cy="342" r="3.5" fill="#f59e0b" stroke="#d97706" stroke-width=".8"/>
+    <circle cx="501" cy="342" r="1.5" fill="#fcd34d"/>
+    <!-- Door step -->
+    <rect x="469" y="368" width="68" height="5" rx="1.5" fill="#c8baa0"/>
+
+    <!-- Building name sign -->
+    <rect x="448" y="334" width="110" height="16" rx="3" fill="rgba(30,64,175,.15)" stroke="rgba(30,64,175,.2)" stroke-width=".8"/>
+
+    <!-- ════ FLAG POLE ════ -->
+    <line x1="503" y1="182" x2="503" y2="120" stroke="url(#poleGrad)" stroke-width="3"/>
+    <circle cx="503" cy="119" r="4.5" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>
+    <!-- Rope hint -->
+    <path d="M503,124 Q499,130 503,136 Q507,142 503,148 Q499,154 503,160" fill="none" stroke="rgba(200,200,200,.25)" stroke-width=".8"/>
+    <!-- Flag with wave animation -->
+    <g id="flagG">
+      <rect x="503" y="120" width="40" height="13" fill="#e74c3c" rx="1.5"/>
+      <rect x="503" y="133" width="40" height="13" fill="#f8f8f5" rx="1.5"/>
+      <!-- Flag shade -->
+      <rect x="503" y="120" width="40" height="4" fill="rgba(255,255,255,.25)" rx="1.5"/>
+      <rect x="503" y="129" width="40" height="2" fill="rgba(0,0,0,.08)"/>
+    </g>
+    <animateTransform xlink:href="#flagG" attributeName="transform" type="skewX"
+      values="0;-10;2;-6;0;8;0" dur="1.5s" repeatCount="indefinite"/>
+
+    <!-- ════════════════════════════════
+         APEL BENDERA — PREMIUM CHARACTERS
+    ════════════════════════════════ -->
+
+    <!-- ── GURU PEMBINA (left side) ── -->
+    <g id="guru-anim">
+      <!-- Shadow -->
+      <ellipse cx="352" cy="371" rx="16" ry="4.5" fill="rgba(0,0,0,.25)"/>
+      <!-- Shoes -->
+      <ellipse cx="345" cy="369" rx="6" ry="3" fill="#111"/>
+      <ellipse cx="356" cy="369" rx="6" ry="3" fill="#111"/>
+      <!-- Trousers -->
+      <rect x="341" y="349" width="7" height="20" rx="2" fill="#374151"/>
+      <rect x="350" y="349" width="7" height="20" rx="2" fill="#2d3748"/>
+      <!-- Uniform body (brown dinas) -->
+      <rect x="338" y="325" width="24" height="26" rx="3" fill="#78501e"/>
+      <!-- Uniform collar -->
+      <polygon points="344,325 350,332 356,325" fill="#5c3a14"/>
+      <!-- Shirt buttons -->
+      <circle cx="350" cy="330" r="1.5" fill="#d4a017"/>
+      <circle cx="350" cy="337" r="1.5" fill="#d4a017"/>
+      <circle cx="350" cy="344" r="1.5" fill="#d4a017"/>
+      <!-- Epaulettes -->
+      <rect x="338" y="325" width="6" height="4" rx="1" fill="#9a7030" stroke="#7a5020" stroke-width=".5"/>
+      <rect x="356" y="325" width="6" height="4" rx="1" fill="#9a7030" stroke="#7a5020" stroke-width=".5"/>
+      <!-- Left arm down -->
+      <rect x="331" y="326" width="7" height="16" rx="3" fill="#78501e"/>
+      <!-- Right arm raised — giving command -->
+      <rect x="362" y="316" width="7" height="18" rx="3" fill="#78501e" transform="rotate(-52,365,318)"/>
+      <!-- Right hand raised -->
+      <circle cx="378" cy="312" r="6" fill="url(#skin1)"/>
+      <!-- Belt -->
+      <rect x="338" y="348" width="24" height="3" rx="1" fill="#4b3010"/>
+      <rect x="348" y="347" width="5" height="5" rx="1" fill="#d4a017"/>
+      <!-- Neck -->
+      <rect x="345" y="317" width="10" height="10" rx="3" fill="url(#skin1)"/>
+      <!-- Head -->
+      <ellipse cx="350" cy="308" rx="12" ry="13" fill="url(#skin1)" stroke="#d4913a" stroke-width=".8"/>
+      <!-- Hair -->
+      <path d="M338,305 Q339,292 350,290 Q361,292 362,305" fill="#1a0800"/>
+      <!-- Eyes white -->
+      <ellipse cx="346" cy="307" rx="2.5" ry="3" fill="#fff"/>
+      <ellipse cx="354" cy="307" rx="2.5" ry="3" fill="#fff"/>
+      <!-- Pupils -->
+      <circle cx="346.8" cy="308" r="1.5" fill="#1a0800"/>
+      <circle cx="354.8" cy="308" r="1.5" fill="#1a0800"/>
+      <!-- Eye shine -->
+      <circle cx="347.3" cy="307.2" r=".6" fill="#fff"/>
+      <circle cx="355.3" cy="307.2" r=".6" fill="#fff"/>
+      <!-- Eyebrows -->
+      <path d="M343,303 Q346,301 349,303" fill="none" stroke="#1a0800" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M351,303 Q354,301 357,303" fill="none" stroke="#1a0800" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Mouth open (shouting command) -->
+      <path d="M346,313 Q350,317 354,313" fill="#c0392b" stroke="#8b1a0a" stroke-width=".8"/>
+      <ellipse cx="350" cy="314" rx="3" ry="2" fill="#8b1a0a"/>
+      <!-- Topi dinas (military cap) -->
+      <ellipse cx="350" cy="297" rx="14" ry="4.5" fill="#4a3218"/>
+      <rect x="338" y="290" width="24" height="10" rx="4" fill="#5c3d1e"/>
+      <rect x="335" y="297" width="30" height="3.5" rx="1" fill="#4a3218"/>
+      <!-- Cap badge -->
+      <ellipse cx="350" cy="293" rx="5" ry="3.5" fill="#d4a017" stroke="#b8860b" stroke-width=".8"/>
+      <polygon points="350,290 351.5,292 353.5,292 352,294 352.5,296 350,294.5 347.5,296 348,294 346.5,292 348.5,292" fill="#f59e0b" transform="scale(.5) translate(350,296)"/>
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="2.2s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- ── STUDENTS ROW 1 — Boys (white shirt + blue pants) ── -->
+    <!-- Left group: 5 students -->
+    <g>
+      <!-- Boy 1 -->
+      <g><ellipse cx="205" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="201" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="209" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="199" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="207" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="197" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="197" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="204" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="205" cy="318" rx="9" ry="10" fill="url(#skin2)"/><path d="M196,315 Q197,306 205,305 Q213,306 214,315" fill="#1a0800"/><ellipse cx="201" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="201.6" cy="318" r="1.3" fill="#1a0800"/><circle cx="202" cy="317.2" r=".5" fill="#fff"/><ellipse cx="209" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="209.6" cy="318" r="1.3" fill="#1a0800"/><circle cx="210" cy="317.2" r=".5" fill="#fff"/><path d="M201,322 Q205,325 209,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.6s" begin="0s" repeatCount="indefinite"/></g>
+      <!-- Boy 2 -->
+      <g><ellipse cx="225" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="221" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="229" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="219" y="348" width="6" height="20" rx="1.5" fill="#1e4599"/><rect x="227" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="217" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="217" y="328" width="16" height="4" rx="1" fill="#1e4599"/><rect x="224" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="225" cy="318" rx="9" ry="10" fill="url(#skin1)"/><path d="M216,315 Q217,306 225,305 Q233,306 234,315" fill="#100500"/><ellipse cx="221" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="221.6" cy="318" r="1.3" fill="#100500"/><circle cx="222" cy="317.2" r=".5" fill="#fff"/><ellipse cx="229" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="229.6" cy="318" r="1.3" fill="#100500"/><circle cx="230" cy="317.2" r=".5" fill="#fff"/><path d="M221,322 Q225,325 229,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.9s" begin=".2s" repeatCount="indefinite"/></g>
+      <!-- Boy 3 -->
+      <g><ellipse cx="245" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="241" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="249" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="239" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="247" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="237" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="237" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="244" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="245" cy="318" rx="9" ry="10" fill="url(#skin2)"/><path d="M236,315 Q237,306 245,305 Q253,306 254,315" fill="#1a0800"/><ellipse cx="241" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="241.6" cy="318" r="1.3" fill="#1a0800"/><circle cx="242" cy="317.2" r=".5" fill="#fff"/><ellipse cx="249" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="249.6" cy="318" r="1.3" fill="#1a0800"/><circle cx="250" cy="317.2" r=".5" fill="#fff"/><path d="M241,322 Q245,325 249,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="4.1s" begin=".4s" repeatCount="indefinite"/></g>
+      <!-- Boy 4 -->
+      <g><ellipse cx="265" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="261" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="269" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="259" y="348" width="6" height="20" rx="1.5" fill="#1e4599"/><rect x="267" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="257" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="257" y="328" width="16" height="4" rx="1" fill="#1e4599"/><rect x="264" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="265" cy="318" rx="9" ry="10" fill="url(#skin1)"/><path d="M256,315 Q257,306 265,305 Q273,306 274,315" fill="#100500"/><ellipse cx="261" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="261.6" cy="318" r="1.3" fill="#100500"/><ellipse cx="269" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="269.6" cy="318" r="1.3" fill="#100500"/><path d="M261,322 Q265,325 269,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.7s" begin=".6s" repeatCount="indefinite"/></g>
+      <!-- Boy 5 -->
+      <g><ellipse cx="285" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="281" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="289" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="279" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="287" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="277" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="277" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="284" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="285" cy="318" rx="9" ry="10" fill="url(#skin2)"/><path d="M276,315 Q277,306 285,305 Q293,306 294,315" fill="#1a0800"/><ellipse cx="281" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="281.6" cy="318" r="1.3" fill="#1a0800"/><ellipse cx="289" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="289.6" cy="318" r="1.3" fill="#1a0800"/><path d="M281,322 Q285,325 289,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.5s" begin=".8s" repeatCount="indefinite"/></g>
+    </g>
+
+    <!-- Right boy group -->
+    <g>
+      <g><ellipse cx="553" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="549" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="557" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="547" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="555" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="545" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="545" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="552" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="553" cy="318" rx="9" ry="10" fill="url(#skin1)"/><path d="M544,315 Q545,306 553,305 Q561,306 562,315" fill="#1a0800"/><ellipse cx="549" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="549.6" cy="318" r="1.3" fill="#1a0800"/><ellipse cx="557" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="557.6" cy="318" r="1.3" fill="#1a0800"/><path d="M549,322 Q553,325 557,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.8s" begin=".1s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="573" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="569" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="577" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="567" y="348" width="6" height="20" rx="1.5" fill="#1e4599"/><rect x="575" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="565" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="565" y="328" width="16" height="4" rx="1" fill="#1e4599"/><rect x="572" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="573" cy="318" rx="9" ry="10" fill="url(#skin2)"/><path d="M564,315 Q565,306 573,305 Q581,306 582,315" fill="#100500"/><ellipse cx="569" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="569.6" cy="318" r="1.3" fill="#100500"/><ellipse cx="577" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="577.6" cy="318" r="1.3" fill="#100500"/><path d="M569,322 Q573,325 577,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="4s" begin=".3s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="593" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="589" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="597" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="587" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="595" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="585" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="585" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="592" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="593" cy="318" rx="9" ry="10" fill="url(#skin1)"/><path d="M584,315 Q585,306 593,305 Q601,306 602,315" fill="#1a0800"/><ellipse cx="589" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="589.6" cy="318" r="1.3" fill="#1a0800"/><ellipse cx="597" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="597.6" cy="318" r="1.3" fill="#1a0800"/><path d="M589,322 Q593,325 597,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.6s" begin=".5s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="613" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="609" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="617" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="607" y="348" width="6" height="20" rx="1.5" fill="#1e4599"/><rect x="615" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="605" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="605" y="328" width="16" height="4" rx="1" fill="#1e4599"/><rect x="612" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="613" cy="318" rx="9" ry="10" fill="url(#skin2)"/><path d="M604,315 Q605,306 613,305 Q621,306 622,315" fill="#100500"/><ellipse cx="609" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="609.6" cy="318" r="1.3" fill="#100500"/><ellipse cx="617" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="617.6" cy="318" r="1.3" fill="#100500"/><path d="M609,322 Q613,325 617,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="3.9s" begin=".7s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="633" cy="371" rx="11" ry="3.5" fill="rgba(0,0,0,.22)"/><ellipse cx="629" cy="368" rx="5" ry="2.5" fill="#111"/><ellipse cx="637" cy="368" rx="5" ry="2.5" fill="#111"/><rect x="627" y="348" width="6" height="20" rx="1.5" fill="#1e3a8a"/><rect x="635" y="348" width="6" height="20" rx="1.5" fill="#162d72"/><rect x="625" y="328" width="16" height="22" rx="2" fill="#f0f0f0" stroke="#ddd" stroke-width=".8"/><rect x="625" y="328" width="16" height="4" rx="1" fill="#1e3a8a"/><rect x="632" y="326" width="3" height="4" rx="1" fill="#f0f0f0"/><ellipse cx="633" cy="318" rx="9" ry="10" fill="url(#skin1)"/><path d="M624,315 Q625,306 633,305 Q641,306 642,315" fill="#1a0800"/><ellipse cx="629" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="629.6" cy="318" r="1.3" fill="#1a0800"/><ellipse cx="637" cy="317" rx="2" ry="2.5" fill="#fff"/><circle cx="637.6" cy="318" r="1.3" fill="#1a0800"/><path d="M629,322 Q633,325 637,322" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-3;0,0" dur="4.2s" begin=".9s" repeatCount="indefinite"/></g>
+    </g>
+
+    <!-- ── GIRLS ROW 2 (white blouse + red skirt) — behind boys ── -->
+    <!-- Left girls -->
+    <g>
+      <g><ellipse cx="211" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="206" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><rect x="212" y="344" width="5.5" height="11" rx="1.5" fill="#7f1d1d"/><path d="M206,344 Q211,352 218,344" fill="#b91c1c"/><ellipse cx="209" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="215" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="205" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="210" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="212" cy="321" rx="8" ry="9" fill="url(#skin2)"/><path d="M204,318 Q205,312 212,311 Q219,312 220,318" fill="#1a0800"/><path d="M203,317 Q205,311 212,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><path d="M221,317 Q219,311 212,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="209" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="209.5" cy="321" r="1.2" fill="#1a0800"/><circle cx="209.8" cy="320.2" r=".45" fill="#fff"/><ellipse cx="215" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="215.5" cy="321" r="1.2" fill="#1a0800"/><circle cx="215.8" cy="320.2" r=".45" fill="#fff"/><path d="M209,324.5 Q212,327 215,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4.1s" begin=".15s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="231" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="226" y="344" width="5.5" height="11" rx="1.5" fill="#b91c1c"/><rect x="232" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><path d="M226,344 Q231,352 238,344" fill="#b91c1c"/><ellipse cx="229" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="235" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="225" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="230" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="232" cy="321" rx="8" ry="9" fill="url(#skin1)"/><path d="M224,318 Q225,312 232,311 Q239,312 240,318" fill="#100500"/><path d="M223,317 Q225,311 232,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><path d="M241,317 Q239,311 232,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="229" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="229.5" cy="321" r="1.2" fill="#100500"/><circle cx="229.8" cy="320.2" r=".45" fill="#fff"/><ellipse cx="235" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="235.5" cy="321" r="1.2" fill="#100500"/><circle cx="235.8" cy="320.2" r=".45" fill="#fff"/><path d="M229,324.5 Q232,327 235,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4.4s" begin=".35s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="251" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="246" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><rect x="252" y="344" width="5.5" height="11" rx="1.5" fill="#7f1d1d"/><path d="M246,344 Q251,352 258,344" fill="#b91c1c"/><ellipse cx="249" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="255" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="245" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="250" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="252" cy="321" rx="8" ry="9" fill="url(#skin2)"/><path d="M244,318 Q245,312 252,311 Q259,312 260,318" fill="#1a0800"/><path d="M243,317 Q245,311 252,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><path d="M261,317 Q259,311 252,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="249" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="249.5" cy="321" r="1.2" fill="#1a0800"/><ellipse cx="255" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="255.5" cy="321" r="1.2" fill="#1a0800"/><path d="M249,324.5 Q252,327 255,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="3.9s" begin=".55s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="271" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="266" y="344" width="5.5" height="11" rx="1.5" fill="#b91c1c"/><rect x="272" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><path d="M266,344 Q271,352 278,344" fill="#b91c1c"/><ellipse cx="269" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="275" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="265" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="270" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="272" cy="321" rx="8" ry="9" fill="url(#skin1)"/><path d="M264,318 Q265,312 272,311 Q279,312 280,318" fill="#100500"/><path d="M263,317 Q265,311 272,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><path d="M281,317 Q279,311 272,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="269" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="269.5" cy="321" r="1.2" fill="#100500"/><ellipse cx="275" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="275.5" cy="321" r="1.2" fill="#100500"/><path d="M269,324.5 Q272,327 275,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4.2s" begin=".75s" repeatCount="indefinite"/></g>
+    </g>
+    <!-- Right girls -->
+    <g>
+      <g><ellipse cx="559" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="554" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><rect x="560" y="344" width="5.5" height="11" rx="1.5" fill="#7f1d1d"/><path d="M554,344 Q559,352 566,344" fill="#b91c1c"/><ellipse cx="557" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="563" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="553" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="558" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="560" cy="321" rx="8" ry="9" fill="url(#skin2)"/><path d="M552,318 Q553,312 560,311 Q567,312 568,318" fill="#1a0800"/><path d="M551,317 Q553,311 560,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><path d="M569,317 Q567,311 560,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="557" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="557.5" cy="321" r="1.2" fill="#1a0800"/><ellipse cx="563" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="563.5" cy="321" r="1.2" fill="#1a0800"/><path d="M557,324.5 Q560,327 563,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4s" begin=".2s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="579" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="574" y="344" width="5.5" height="11" rx="1.5" fill="#b91c1c"/><rect x="580" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><path d="M574,344 Q579,352 586,344" fill="#b91c1c"/><ellipse cx="577" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="583" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="573" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="578" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="580" cy="321" rx="8" ry="9" fill="url(#skin1)"/><path d="M572,318 Q573,312 580,311 Q587,312 588,318" fill="#100500"/><path d="M571,317 Q573,311 580,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><path d="M589,317 Q587,311 580,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="577" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="577.5" cy="321" r="1.2" fill="#100500"/><ellipse cx="583" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="583.5" cy="321" r="1.2" fill="#100500"/><path d="M577,324.5 Q580,327 583,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4.3s" begin=".4s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="599" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="594" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><rect x="600" y="344" width="5.5" height="11" rx="1.5" fill="#7f1d1d"/><path d="M594,344 Q599,352 606,344" fill="#b91c1c"/><ellipse cx="597" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="603" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="593" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="598" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="600" cy="321" rx="8" ry="9" fill="url(#skin2)"/><path d="M592,318 Q593,312 600,311 Q607,312 608,318" fill="#1a0800"/><path d="M591,317 Q593,311 600,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><path d="M609,317 Q607,311 600,312" fill="none" stroke="#1a0800" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="597" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="597.5" cy="321" r="1.2" fill="#1a0800"/><ellipse cx="603" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="603.5" cy="321" r="1.2" fill="#1a0800"/><path d="M597,324.5 Q600,327 603,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="3.8s" begin=".6s" repeatCount="indefinite"/></g>
+      <g><ellipse cx="619" cy="360" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><rect x="614" y="344" width="5.5" height="11" rx="1.5" fill="#b91c1c"/><rect x="620" y="344" width="5.5" height="11" rx="1.5" fill="#991b1b"/><path d="M614,344 Q619,352 626,344" fill="#b91c1c"/><ellipse cx="617" cy="355" rx="4.5" ry="2.2" fill="#111"/><ellipse cx="623" cy="355" rx="4.5" ry="2.2" fill="#111"/><rect x="613" y="330" width="14" height="15" rx="2" fill="#fafafa" stroke="#eee" stroke-width=".7"/><rect x="618" y="328" width="3" height="4" rx="1" fill="#fafafa"/><ellipse cx="620" cy="321" rx="8" ry="9" fill="url(#skin1)"/><path d="M612,318 Q613,312 620,311 Q627,312 628,318" fill="#100500"/><path d="M611,317 Q613,311 620,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><path d="M629,317 Q627,311 620,312" fill="none" stroke="#100500" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="617" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="617.5" cy="321" r="1.2" fill="#100500"/><ellipse cx="623" cy="320" rx="1.8" ry="2.2" fill="#fff"/><circle cx="623.5" cy="321" r="1.2" fill="#100500"/><path d="M617,324.5 Q620,327 623,324.5" fill="none" stroke="#c06030" stroke-width="1.2" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0" dur="4.1s" begin=".8s" repeatCount="indefinite"/></g>
+    </g>
+
+  </svg>
+</div>
+
+<!-- ════════════════════════ LOGIN PANEL — DARK PREMIUM ════════════════════════ -->
+<div class="login-panel">
+
+  <!-- School card -->
+  <div class="school-card">
+    <div class="sc-icon">🏫</div>
+    <div>
+      <div class="sc-name">Sistem Absensi Sekolah</div>
+      <div class="sc-sub">Portal Manajemen Kehadiran Siswa</div>
+    </div>
+  </div>
+
+  <!-- Flash messages -->
+<!-- Greeting -->
+  <div class="greeting">Selamat Datang! <span class="greeting-wave">👋</span></div>
+  <p class="greeting-sub">Masuk ke Sistem Absensi SiAbsen</p>
+
+  <!-- Role tabs -->
+  <div class="role-tabs">
+    <button class="role-tab active" data-role="admin" onclick="setRole('admin')">
+      <i class="fa fa-shield-halved"></i>Admin
+    </button>
+    <button class="role-tab" data-role="walikelas" onclick="setRole('walikelas')">
+      <i class="fa fa-chalkboard-user"></i>Wali Kelas
+    </button>
+    <button class="role-tab" data-role="kepsek" onclick="setRole('kepsek')">
+      <i class="fa fa-user-tie"></i>Kep. Sekolah
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="{{ url_for('login') }}">
+    <input type="hidden" name="role" id="roleInput" value="admin">
+
+    <label class="inp-lbl"><i class="fa fa-user" style="margin-right:.3rem;"></i>Username</label>
+    <div class="inp-wrap">
+      <i class="fa fa-user inp-icon"></i>
+      <input type="text" name="username" class="inp"
+             placeholder="Masukkan username" required autocomplete="username">
+    </div>
+
+    <label class="inp-lbl"><i class="fa fa-lock" style="margin-right:.3rem;"></i>Password</label>
+    <div class="inp-wrap">
+      <i class="fa fa-lock inp-icon"></i>
+      <input type="password" name="password" id="pwInput" class="inp"
+             placeholder="Masukkan password" required autocomplete="current-password">
+      <i class="fa fa-eye inp-eye" id="eyeBtn" onclick="togglePw()"></i>
+    </div>
+
+    <button type="submit" class="btn-login admin" id="btnLogin">
+      <i class="fa fa-rocket"></i>
+      <span id="btnText">Masuk ke SiAbsen</span>
+    </button>
+  </form>
+
+  <!-- Dots indicator -->
+  <div class="dots">
+    <div class="dot active" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+  </div>
+
+  <div class="lp-footer">
+    Sistem Absensi Digital &middot; SiAbsen<br>
+    Sistem Absensi Sekolah &copy; {{ now.year }}
+  </div>
+</div>
+
+<script>
+/* Generate stars */
+const starContainer = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2.8 + 0.3;
+  const top = Math.random() * 72;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${top}%;--d:${(Math.random()*3.5+1).toFixed(1)}s;--dl:${(Math.random()*6).toFixed(1)}s`;
+  starContainer.appendChild(s);
+}
+
+/* Role config */
+const roles = {
+  admin:     { cls:'admin',  dot:0 },
+  walikelas: { cls:'wali',   dot:1 },
+  kepsek:    { cls:'kepsek', dot:2 },
+};
+
+function setRole(r) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-role="${r}"]`).classList.add('active');
+  document.getElementById('roleInput').value = r;
+  const cfg = roles[r];
+  document.getElementById('btnLogin').className = `btn-login ${cfg.cls}`;
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === cfg.dot));
+}
+
+function togglePw() {
+  const inp = document.getElementById('pwInput');
+  const eye = document.getElementById('eyeBtn');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  eye.className = `fa fa-eye${inp.type === 'text' ? '-slash' : ''} inp-eye`;
+}
+
+</script>
+</body>
+</html>

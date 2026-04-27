@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Profil Saya{% endblock %}
+{% block topbar_title %}<i class="fa fa-id-card" style="color:var(--purple);margin-right:.5rem;"></i> Profil Kepala Sekolah{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Profil Saya</div>
+    <div class="page-sub">Edit nama dan jabatan secara dinamis</div>
+  </div>
+</div>
+
+<div style="max-width:540px;">
+  <!-- Avatar card -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-body">
+      <div style="display:flex;align-items:center;gap:1.1rem;">
+        <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(124,58,237,.35);">
+          {{ session.nama[0]|upper }}
+        </div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:700;">{{ session.nama }}</div>
+          <div style="font-size:.82rem;color:var(--text-muted);">{{ session.jabatan or 'Kepala Sekolah' }}</div>
+          <div style="margin-top:.35rem;">
+            <span class="badge badge-purple"><i class="fa fa-user-tie"></i> Kepala Sekolah</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit form -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa fa-pen" style="color:var(--purple);"></i> Edit Profil</span>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('profil_kepsek') }}">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap *</label>
+          <input class="form-control" name="nama" value="{{ guru.nama }}" required placeholder="Nama kepala sekolah">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jabatan</label>
+          <input class="form-control" name="jabatan" value="{{ guru.jabatan or '' }}" placeholder="cth: Kepala Sekolah SDN 001">
+          <div style="font-size:.73rem;color:var(--text-muted);margin-top:.3rem;">
+            Jabatan akan tampil di dashboard dan sidebar.
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">NIP</label>
+          <input class="form-control" value="{{ guru.nip or '' }}" disabled class="form-control input-disabled" style="cursor:not-allowed;">
+          <div style="font-size:.73rem;color:var(--text-muted);margin-top:.3rem;">NIP hanya dapat diubah oleh Admin.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-control" value="{{ guru.username }}" disabled class="form-control input-disabled" style="cursor:not-allowed;">
+        </div>
+        <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+          <a href="{{ url_for('dashboard_kepsek') }}" class="btn btn-ghost" style="flex:1;">Batal</a>
+          <button type="submit" class="btn btn-purple" style="flex:1;">
+            <i class="fa fa-save"></i> Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

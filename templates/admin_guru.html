@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Data Guru{% endblock %}
+{% block topbar_title %}<i class="fa fa-chalkboard-user" style="color:var(--purple);margin-right:.5rem;"></i> Data Guru{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Data Guru</div>
+    <div class="page-sub">{{ guru_list|length }} guru terdaftar</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('mTambah')">
+    <i class="fa fa-plus"></i> Tambah Guru
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Guru</th><th>Jabatan</th><th>Username</th><th>Peran</th><th>Kelas</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% if guru_list %}
+          {% for g in guru_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <div style="width:34px;height:34px;border-radius:50%;background:{{ 'var(--purple-light)' if g.role=='kepsek' else 'var(--cyan-light)' }};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:{{ 'var(--purple)' if g.role=='kepsek' else 'var(--cyan)' }};flex-shrink:0;">
+                  {{ g.nama[0]|upper }}
+                </div>
+                <div>
+                  <strong>{{ g.nama }}</strong>
+                  {% if g.nip %}<div style="font-size:.73rem;color:var(--text-muted);">NIP: {{ g.nip }}</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td>{{ g.jabatan or '—' }}</td>
+            <td><code class="code-tag">{{ g.username }}</code></td>
+            <td>
+              {% if g.role=='kepsek' %}<span class="badge badge-purple"><i class="fa fa-user-tie"></i> Kepala Sekolah</span>
+              {% else %}<span class="badge" style="background:var(--cyan-light);color:var(--cyan);"><i class="fa fa-chalkboard"></i> Wali Kelas</span>{% endif %}
+            </td>
+            <td>{{ g.kelas_nama or '—' }}</td>
+            <td>
+              <div class="action-group">
+                <button class="btn-action btn-edit"
+                  onclick="openEdit({{ g.id }},'{{ g.nama }}','{{ g.nip or '' }}','{{ g.jabatan or '' }}','{{ g.kelas_id or '' }}')">
+                  <i class="fa fa-pen"></i> Edit
+                </button>
+                <a href="{{ url_for('admin_guru_hapus', id=g.id) }}" class="btn-action btn-delete"
+                   onclick="return confirm('Hapus guru {{ g.nama }}?')">
+                  <i class="fa fa-trash"></i> Hapus
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fa fa-chalkboard-user" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Belum ada data guru.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal-backdrop" id="mTambah">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-plus" style="color:var(--primary);"></i> Tambah Guru</h3>
+      <button class="modal-close" onclick="closeModal('mTambah')">&#10005;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_guru_tambah') }}">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama *</label><input class="form-control" name="nama" required></div>
+        <div class="form-group"><label class="form-label">NIP</label><input class="form-control" name="nip"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Jabatan</label><input class="form-control" name="jabatan" placeholder="cth: Wali Kelas 1"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Username *</label><input class="form-control" name="username" required></div>
+        <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-control" name="password" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Peran *</label>
+          <select class="form-control" name="role" id="roleSelect" onchange="toggleKelas()">
+            <option value="walikelas">Wali Kelas</option>
+            <option value="kepsek">Kepala Sekolah</option>
+          </select>
+        </div>
+        <div class="form-group" id="kelasWrap">
+          <label class="form-label">Kelas Wali</label>
+          <select class="form-control" name="kelas_id">
+            <option value="">-- Pilih --</option>
+            {% for k in kelas_list %}<option value="{{ k.id }}">{{ k.nama }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mTambah')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal-backdrop" id="mEdit">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-pen" style="color:var(--primary);"></i> Edit Guru</h3>
+      <button class="modal-close" onclick="closeModal('mEdit')">&#10005;</button>
+    </div>
+    <form method="POST" id="formEdit">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nama *</label><input class="form-control" name="nama" id="eNama" required></div>
+        <div class="form-group"><label class="form-label">NIP</label><input class="form-control" name="nip" id="eNip"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Jabatan</label><input class="form-control" name="jabatan" id="eJabatan"></div>
+      <div class="form-group">
+        <label class="form-label">Kelas Wali</label>
+        <select class="form-control" name="kelas_id" id="eKelas">
+          <option value="">— Tidak Ada —</option>
+          {% for k in kelas_list %}<option value="{{ k.id }}">{{ k.nama }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mEdit')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Perbarui</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleKelas(){
+  const r=document.getElementById('roleSelect').value;
+  document.getElementById('kelasWrap').style.display=r==='walikelas'?'':'none';
+}
+function openEdit(id,nama,nip,jabatan,kid){
+  document.getElementById('formEdit').action='/admin/guru/edit/'+id;
+  document.getElementById('eNama').value=nama;
+  document.getElementById('eNip').value=nip;
+  document.getElementById('eJabatan').value=jabatan;
+  document.getElementById('eKelas').value=kid;
+  openModal('mEdit');
+}
+</script>
+{% endblock %}

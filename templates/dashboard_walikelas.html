@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Wali Kelas{% endblock %}
+{% block topbar_title %}<i class="fa fa-chart-pie" style="color:var(--cyan);margin-right:.5rem;"></i> Dashboard — {{ kelas.nama }}{% endblock %}
+{% block content %}
+<div class="hero-strip hero-wali">
+  <div>
+    <div class="hero-title">{{ session.nama }}</div>
+    <div class="hero-sub">{{ session.jabatan or 'Wali Kelas' }} &mdash; {{ kelas.nama }} &mdash; {{ today }}</div>
+  </div>
+  <div class="hero-icon">&#128203;</div>
+</div>
+
+{% set total_siswa = siswa_list|length %}
+{% set hadir_n = namespace(n=0) %}{% set izin_n = namespace(n=0) %}
+{% set sakit_n = namespace(n=0) %}{% set alfa_n  = namespace(n=0) %}
+{% for s in stats %}
+  {% if s.status=='Hadir' %}{% set hadir_n.n = s.n %}{% endif %}
+  {% if s.status=='Izin'  %}{% set izin_n.n  = s.n %}{% endif %}
+  {% if s.status=='Sakit' %}{% set sakit_n.n = s.n %}{% endif %}
+  {% if s.status=='Alfa'  %}{% set alfa_n.n  = s.n %}{% endif %}
+{% endfor %}
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-icon bg-cyan"><i class="fa fa-users c-cyan" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-cyan">{{ total_siswa }}</div><div class="stat-lbl">Total Siswa</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-green"><i class="fa fa-check c-green" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-green">{{ hadir_n.n }}</div><div class="stat-lbl">Hadir Hari Ini</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-amber"><i class="fa fa-file c-amber" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-amber">{{ izin_n.n }}</div><div class="stat-lbl">Izin</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-red"><i class="fa fa-xmark c-red" style="font-size:1.3rem;"></i></div><div><div class="stat-val c-red">{{ alfa_n.n }}</div><div class="stat-lbl">Alfa</div></div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+  <a href="{{ url_for('input_absensi') }}" class="quick-card">
+    <div class="quick-card-icon bg-cyan"><i class="fa fa-pen-to-square c-cyan"></i></div>
+    <div class="quick-card-title">Input Absensi</div>
+    <div class="quick-card-sub">Catat kehadiran hari ini</div>
+  </a>
+  <a href="{{ url_for('lihat_absensi') }}" class="quick-card">
+    <div class="quick-card-icon bg-green"><i class="fa fa-table-list c-green"></i></div>
+    <div class="quick-card-title">Lihat Absensi</div>
+    <div class="quick-card-sub">Rekap per tanggal</div>
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa fa-users" style="color:var(--cyan);margin-right:.5rem;"></i>Daftar Siswa — {{ kelas.nama }}</span>
+    <span class="badge" style="background:var(--cyan-light);color:var(--cyan);">{{ total_siswa }} siswa</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Siswa</th><th>Status Hari Ini</th></tr></thead>
+      <tbody>
+        {% for s in siswa_list %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ s.nama }}</strong></td>
+          <td>
+            {% if s.id in absen_ids %}
+              <span class="badge badge-hadir"><i class="fa fa-check"></i> Sudah Diabsen</span>
+            {% else %}
+              <span class="badge badge-neutral"><i class="fa fa-clock"></i> Belum</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

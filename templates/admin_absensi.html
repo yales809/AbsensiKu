@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Data Absensi{% endblock %}
+{% block topbar_title %}<i class="fa fa-clipboard-list" style="color:var(--green);margin-right:.5rem;"></i> Data Absensi{% endblock %}
+{% block content %}
+
+<div class="print-header">
+  <h1>Data Absensi Harian</h1>
+  <p>Tanggal: {{ tgl }}{% if kid %} &nbsp;|&nbsp; Filter Kelas Aktif{% endif %}</p>
+  <p>Dicetak: {{ now.strftime('%d %B %Y, %H:%M') }}</p>
+</div>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Data Absensi</div>
+    <div class="page-sub">Rekap kehadiran harian seluruh kelas</div>
+  </div>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+    {% if absensi_list %}
+    <a href="{{ url_for('admin_export_word', tanggal=tgl, kelas_id=kid) }}" class="btn-print">
+      <i class="fa fa-file-word"></i> Export Word
+    </a>
+    <a href="{{ url_for('admin_export', tanggal=tgl, kelas_id=kid) }}" class="btn btn-success">
+      <i class="fa fa-file-csv"></i> Export CSV
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body" style="padding:.9rem 1.4rem;">
+    <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="min-width:160px;margin-bottom:0;">
+        <label class="form-label">Tanggal</label>
+        <input type="date" class="form-control" name="tanggal" value="{{ tgl }}">
+      </div>
+      <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0;">
+        <label class="form-label">Kelas</label>
+        <select class="form-control" name="kelas_id">
+          <option value="">Semua Kelas</option>
+          {% for k in kelas_list %}<option value="{{ k.id }}" {% if kid==k.id|string %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:0;">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-filter"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if absensi_list %}
+<div class="stat-grid" style="margin-bottom:1.25rem;">
+  {% set h=absensi_list|selectattr('status','equalto','Hadir')|list|length %}
+  {% set i=absensi_list|selectattr('status','equalto','Izin')|list|length %}
+  {% set s=absensi_list|selectattr('status','equalto','Sakit')|list|length %}
+  {% set a=absensi_list|selectattr('status','equalto','Alfa')|list|length %}
+  <div class="stat-card"><div class="stat-icon bg-green"><i class="fa fa-check c-green"></i></div><div><div class="stat-val c-green">{{ h }}</div><div class="stat-lbl">Hadir</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-amber"><i class="fa fa-file c-amber"></i></div><div><div class="stat-val c-amber">{{ i }}</div><div class="stat-lbl">Izin</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-cyan"><i class="fa fa-heart-pulse c-cyan"></i></div><div><div class="stat-val c-cyan">{{ s }}</div><div class="stat-lbl">Sakit</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-red"><i class="fa fa-xmark c-red"></i></div><div><div class="stat-val c-red">{{ a }}</div><div class="stat-lbl">Alfa</div></div></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Absensi — {{ tgl }}</span>
+    <span class="badge badge-blue">{{ absensi_list|length }} catatan</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th><th>Wali Kelas</th><th class="no-print">Aksi</th></tr></thead>
+      <tbody>
+        {% if absensi_list %}
+          {% for ab in absensi_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ ab.sn }}</strong></td>
+            <td>{{ ab.kn }}</td>
+            <td><span class="badge badge-{{ ab.status|lower }}">{{ ab.status }}</span></td>
+            <td>{{ ab.gn or '—' }}</td>
+            <td class="no-print">
+              <div style="display:flex;gap:.4rem;">
+                <button class="btn btn-xs btn-ghost" onclick="openEditAbs({{ ab.id }},'{{ ab.status }}')">
+                  <i class="fa fa-pen"></i>
+                </button>
+                <a href="{{ url_for('admin_absensi_hapus', id=ab.id) }}" class="btn btn-xs btn-danger"
+                   onclick="return confirm('Hapus absensi ini?')">
+                  <i class="fa fa-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fa fa-clipboard-list" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Tidak ada data absensi pada tanggal ini.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="mEditAbs">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-pen" style="color:var(--primary);"></i> Ubah Status</h3>
+      <button class="modal-close" onclick="closeModal('mEditAbs')">&#10005;</button>
+    </div>
+    <form method="POST" id="formEditAbs">
+      <div class="form-group">
+        <label class="form-label">Status Kehadiran</label>
+        <select class="form-control" name="status" id="eStatus">
+          <option value="Hadir">Hadir</option>
+          <option value="Izin">Izin</option>
+          <option value="Sakit">Sakit</option>
+          <option value="Alfa">Alfa</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mEditAbs')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openEditAbs(id,status){
+  document.getElementById('formEditAbs').action='/admin/absensi/edit/'+id;
+  document.getElementById('eStatus').value=status;
+  openModal('mEditAbs');
+}
+</script>
+{% endblock %}

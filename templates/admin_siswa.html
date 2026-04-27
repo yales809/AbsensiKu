@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Data Siswa{% endblock %}
+{% block topbar_title %}<i class="fa fa-users" style="color:var(--primary);margin-right:.5rem;"></i> Data Siswa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Data Siswa</div>
+    <div class="page-sub">Total {{ siswa_list|length }} siswa terdaftar</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('mTambah')">
+    <i class="fa fa-plus"></i> Tambah Siswa
+  </button>
+</div>
+
+<!-- Filter -->
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body" style="padding:.9rem 1.4rem;">
+    <form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="flex:1;min-width:180px;margin-bottom:0;">
+        <label class="form-label">Cari Nama / NISN</label>
+        <input class="form-control" name="q" value="{{ search }}" placeholder="Ketik nama atau NISN...">
+      </div>
+      <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0;">
+        <label class="form-label">Filter Kelas</label>
+        <select class="form-control" name="kelas_id">
+          <option value="">Semua Kelas</option>
+          {% for k in kelas_list %}<option value="{{ k.id }}" {% if kelas_filter==k.id|string %}selected{% endif %}>{{ k.nama }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="min-width:120px;margin-bottom:0;">
+        <label class="form-label">Jenis Kelamin</label>
+        <select class="form-control" name="jk">
+          <option value="">Semua</option>
+          <option value="L" {% if jk=='L' %}selected{% endif %}>Laki-laki</option>
+          <option value="P" {% if jk=='P' %}selected{% endif %}>Perempuan</option>
+        </select>
+      </div>
+      <div style="margin-bottom:0;class="action-group"">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Cari</button>
+        <a href="{{ url_for('admin_siswa') }}" class="btn btn-ghost"><i class="fa fa-rotate-left"></i></a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Nama Siswa</th><th>NISN</th><th>JK</th><th>Kelas</th><th>Alamat</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% if siswa_list %}
+          {% for s in siswa_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.7rem;">
+                <div style="width:34px;height:34px;border-radius:50%;
+                  background:{% if s.jenis_kelamin=='P' %}var(--purple-light){% else %}var(--primary-light){% endif %};
+                  display:flex;align-items:center;justify-content:center;
+                  font-weight:700;font-size:.8rem;
+                  color:{% if s.jenis_kelamin=='P' %}var(--purple){% else %}var(--primary){% endif %};
+                  flex-shrink:0;">
+                  {{ s.nama[0]|upper }}
+                </div>
+                <strong>{{ s.nama }}</strong>
+              </div>
+            </td>
+            <td><code class="code-tag">{{ s.nisn or '—' }}</code></td>
+            <td>
+              <span class="badge {% if s.jenis_kelamin=='L' %}badge-blue{% else %}badge-purple{% endif %}">
+                <i class="fa fa-{% if s.jenis_kelamin=='L' %}mars{% else %}venus{% endif %}"></i>
+                {{ 'Laki-laki' if s.jenis_kelamin=='L' else 'Perempuan' }}
+              </span>
+            </td>
+            <td><span class="badge badge-blue">{{ s.kelas_nama }}</span></td>
+            <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              {{ s.alamat or '—' }}
+            </td>
+            <td>
+              <div style="class="action-group"">
+                <button class="btn-action btn-edit" onclick="openEdit({{ s.id }},'{{ s.nama|replace("'","\\'") }}','{{ s.nisn or "" }}',{{ s.kelas_id }},'{{ s.jenis_kelamin or "L" }}','{{ (s.alamat or "")|replace("'","\\'") }}')">
+                  <i class="fa fa-pen"></i> Edit
+                </button>
+                <a href="{{ url_for('admin_siswa_hapus', id=s.id) }}" class="btn-action btn-delete"
+                   onclick="return confirm('Hapus {{ s.nama }}?')">
+                  <i class="fa fa-trash"></i> Hapus
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fa fa-users" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Tidak ada data siswa.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah -->
+<div class="modal-backdrop" id="mTambah">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-plus" style="color:var(--primary);"></i> Tambah Siswa</h3>
+      <button class="modal-close" onclick="closeModal('mTambah')">&#10005;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin_siswa_tambah') }}">
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label class="form-label">Nama Lengkap *</label>
+          <input class="form-control" name="nama" placeholder="Nama siswa" required>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">NISN</label>
+          <input class="form-control" name="nisn" placeholder="NISN">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Kelas *</label>
+          <select class="form-control" name="kelas_id" required>
+            <option value="">-- Pilih --</option>
+            {% for k in kelas_list %}<option value="{{ k.id }}">{{ k.nama }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Jenis Kelamin *</label>
+          <select class="form-control" name="jenis_kelamin" required>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alamat</label>
+        <input class="form-control" name="alamat" placeholder="Alamat rumah siswa">
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mTambah')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal-backdrop" id="mEdit">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="fa fa-pen" style="color:var(--primary);"></i> Edit Siswa</h3>
+      <button class="modal-close" onclick="closeModal('mEdit')">&#10005;</button>
+    </div>
+    <form method="POST" id="formEdit">
+      <div class="form-row">
+        <div class="form-group" style="flex:2;">
+          <label class="form-label">Nama Lengkap *</label>
+          <input class="form-control" name="nama" id="eNama" required>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">NISN</label>
+          <input class="form-control" name="nisn" id="eNisn">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Kelas *</label>
+          <select class="form-control" name="kelas_id" id="eKelas" required>
+            {% for k in kelas_list %}<option value="{{ k.id }}">{{ k.nama }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Jenis Kelamin *</label>
+          <select class="form-control" name="jenis_kelamin" id="eJK">
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alamat</label>
+        <input class="form-control" name="alamat" id="eAlamat" placeholder="Alamat rumah siswa">
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeModal('mEdit')">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fa fa-save"></i> Perbarui</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openEdit(id, nama, nisn, kid, jk, alamat) {
+  document.getElementById('formEdit').action = '/admin/siswa/edit/' + id;
+  document.getElementById('eNama').value   = nama;
+  document.getElementById('eNisn').value   = nisn;
+  document.getElementById('eKelas').value  = kid;
+  document.getElementById('eJK').value     = jk;
+  document.getElementById('eAlamat').value = alamat;
+  openModal('mEdit');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block topbar_title %}<i class="fa fa-chart-pie" style="color:var(--primary);margin-right:.5rem;"></i> Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="hero-strip hero-admin">
+  <div>
+    <div class="hero-title">Selamat Datang, {{ session.nama }}!</div>
+    <div class="hero-sub">Panel administrasi sistem absensi sekolah</div>
+  </div>
+  <div class="hero-icon">&#128737;</div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon bg-blue"><i class="fa fa-users c-blue" style="font-size:1.3rem;"></i></div>
+    <div><div class="stat-val c-blue">{{ stats.siswa }}</div><div class="stat-lbl">Total Siswa</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-cyan"><i class="fa fa-school c-cyan" style="font-size:1.3rem;"></i></div>
+    <div><div class="stat-val c-cyan">{{ stats.kelas }}</div><div class="stat-lbl">Total Kelas</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-purple"><i class="fa fa-chalkboard-user c-purple" style="font-size:1.3rem;"></i></div>
+    <div><div class="stat-val c-purple">{{ stats.guru }}</div><div class="stat-lbl">Wali Kelas</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-green"><i class="fa fa-clipboard-check c-green" style="font-size:1.3rem;"></i></div>
+    <div><div class="stat-val c-green">{{ stats.absensi }}</div><div class="stat-lbl">Absensi Hari Ini</div></div>
+  </div>
+</div>
+
+<div class="quick-grid" style="margin-bottom:1.5rem;">
+  <a href="{{ url_for('admin_siswa') }}" class="quick-card">
+    <div class="quick-card-icon bg-blue"><i class="fa fa-users c-blue"></i></div>
+    <div class="quick-card-title">Kelola Siswa</div>
+    <div class="quick-card-sub">Tambah, edit, hapus data siswa</div>
+  </a>
+  <a href="{{ url_for('admin_kelas') }}" class="quick-card">
+    <div class="quick-card-icon bg-cyan"><i class="fa fa-school c-cyan"></i></div>
+    <div class="quick-card-title">Kelola Kelas</div>
+    <div class="quick-card-sub">Atur pembagian kelas</div>
+  </a>
+  <a href="{{ url_for('admin_guru') }}" class="quick-card">
+    <div class="quick-card-icon bg-purple"><i class="fa fa-chalkboard-user c-purple"></i></div>
+    <div class="quick-card-title">Kelola Guru</div>
+    <div class="quick-card-sub">Manajemen wali kelas</div>
+  </a>
+  <a href="{{ url_for('admin_absensi') }}" class="quick-card">
+    <div class="quick-card-icon bg-green"><i class="fa fa-clipboard-list c-green"></i></div>
+    <div class="quick-card-title">Data Absensi</div>
+    <div class="quick-card-sub">Rekap absensi harian</div>
+  </a>
+</div>
+
+{% if rekap_week %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="fa fa-chart-bar" style="color:var(--primary);margin-right:.5rem;"></i>Rekap Absensi 7 Hari Terakhir</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tanggal</th><th>Status</th><th>Jumlah</th></tr></thead>
+      <tbody>
+        {% for r in rekap_week %}
+        <tr>
+          <td>{{ r.tanggal }}</td>
+          <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+          <td><strong>{{ r.n }}</strong> siswa</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

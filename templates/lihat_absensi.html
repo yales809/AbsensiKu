@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Lihat Absensi — {{ kelas.nama }}{% endblock %}
+{% block topbar_title %}<i class="fa fa-table-list" style="color:var(--cyan);margin-right:.5rem;"></i> Lihat Absensi{% endblock %}
+{% block content %}
+
+<!-- Print header (hanya muncul saat print) -->
+<div class="print-header">
+  <h1>Rekap Absensi — {{ kelas.nama }}</h1>
+  <p>Tanggal: {{ tgl }} &nbsp;|&nbsp; Wali Kelas: {{ session.nama }}</p>
+  <p>Dicetak: {{ now.strftime('%d %B %Y, %H:%M') }}</p>
+</div>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Lihat Absensi</div>
+    <div class="page-sub">{{ kelas.nama }} — {{ tgl }}</div>
+  </div>
+  <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+    <a href="{{ url_for('input_absensi') }}" class="btn btn-cyan">
+      <i class="fa fa-pen-to-square"></i> Input Absensi
+    </a>
+    {% if absensi_list %}
+    <a href="{{ url_for('export_absensi_word', tanggal=tgl) }}" class="btn-print">
+      <i class="fa fa-file-word"></i> Export Word
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body" style="padding:.9rem 1.4rem;">
+    <form method="GET" style="display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap;">
+      <div class="form-group" style="min-width:180px;margin-bottom:0;">
+        <label class="form-label">Pilih Tanggal</label>
+        <input type="date" class="form-control" name="tanggal" value="{{ tgl }}">
+      </div>
+      <button type="submit" class="btn btn-cyan" style="margin-bottom:0;"><i class="fa fa-search"></i> Tampilkan</button>
+    </form>
+  </div>
+</div>
+
+{% if absensi_list %}
+<div class="stat-grid" style="margin-bottom:1.25rem;">
+  {% set h=absensi_list|selectattr('status','equalto','Hadir')|list|length %}
+  {% set i=absensi_list|selectattr('status','equalto','Izin')|list|length %}
+  {% set s=absensi_list|selectattr('status','equalto','Sakit')|list|length %}
+  {% set a=absensi_list|selectattr('status','equalto','Alfa')|list|length %}
+  <div class="stat-card"><div class="stat-icon bg-green"><i class="fa fa-check c-green"></i></div><div><div class="stat-val c-green">{{ h }}</div><div class="stat-lbl">Hadir</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-amber"><i class="fa fa-file c-amber"></i></div><div><div class="stat-val c-amber">{{ i }}</div><div class="stat-lbl">Izin</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-cyan"><i class="fa fa-heart-pulse c-cyan"></i></div><div><div class="stat-val c-cyan">{{ s }}</div><div class="stat-lbl">Sakit</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-red"><i class="fa fa-xmark c-red"></i></div><div><div class="stat-val c-red">{{ a }}</div><div class="stat-lbl">Alfa</div></div></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Absensi — {{ tgl }}</span>
+    <span class="badge" style="background:var(--cyan-light);color:var(--cyan);">{{ absensi_list|length }} siswa</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Nama Siswa</th><th>Status</th><th class="no-print">Detail</th></tr></thead>
+      <tbody>
+        {% if absensi_list %}
+          {% for ab in absensi_list %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ ab.sn }}</strong></td>
+            <td><span class="badge badge-{{ ab.status|lower }}">{{ ab.status }}</span></td>
+            <td class="no-print">
+              <a href="{{ url_for('rekap_siswa', sid=ab.siswa_id) }}" class="btn btn-xs btn-ghost">
+                <i class="fa fa-chart-bar"></i> Rekap
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="4" style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fa fa-clipboard-list" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.75rem;"></i>
+            Belum ada absensi pada {{ tgl }}.
+          </td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

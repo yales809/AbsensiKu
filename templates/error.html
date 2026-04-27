@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ kode }}{% endblock %}
+{% block topbar_title %}Terjadi Kesalahan{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ kode }}</div>
+  <div class="error-msg">{{ msg }}</div>
+  <div class="error-sub">Halaman yang Anda cari tidak dapat ditemukan atau terjadi kesalahan.</div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+    <i class="fa fa-house"></i> Kembali ke Dashboard
+  </a>
+</div>
+{% endblock %}

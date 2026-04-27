@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Rekap — {{ siswa.nama }}{% endblock %}
+{% block topbar_title %}<i class="fa fa-user-check" style="color:var(--cyan);margin-right:.5rem;"></i> Rekap Siswa{% endblock %}
+{% block content %}
+
+<!-- Print header -->
+<div class="print-header">
+  <h1>Rekap Kehadiran Siswa</h1>
+  <p>{{ siswa.nama }} — {{ siswa.kn }}</p>
+  <p>NISN: {{ siswa.nisn or '—' }} &nbsp;|&nbsp; Dicetak: {{ now.strftime('%d %B %Y, %H:%M') }}</p>
+</div>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-title">Rekap Kehadiran</div>
+    <div class="page-sub">{{ siswa.kn }} — {{ siswa.nama }}</div>
+  </div>
+  <div style="display:flex;gap:.6rem;">
+    <a href="{{ url_for('lihat_absensi') }}" class="btn btn-ghost">
+      <i class="fa fa-arrow-left"></i> Kembali
+    </a>
+    <a href="{{ url_for('rekap_siswa_word', sid=siswa.id) }}" class="btn-print">
+      <i class="fa fa-file-word"></i> Export Word
+    </a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body">
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--cyan-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--cyan);flex-shrink:0;">
+        {{ siswa.nama[0]|upper }}
+      </div>
+      <div>
+        <div style="font-size:1.1rem;font-weight:700;">{{ siswa.nama }}</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">NISN: {{ siswa.nisn or '—' }} &nbsp;·&nbsp; {{ siswa.kn }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-grid" style="margin-bottom:1.25rem;">
+  <div class="stat-card"><div class="stat-icon bg-green"><i class="fa fa-check c-green"></i></div><div><div class="stat-val c-green">{{ stats.Hadir }}</div><div class="stat-lbl">Hadir</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-amber"><i class="fa fa-file c-amber"></i></div><div><div class="stat-val c-amber">{{ stats.Izin }}</div><div class="stat-lbl">Izin</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-cyan"><i class="fa fa-heart-pulse c-cyan"></i></div><div><div class="stat-val c-cyan">{{ stats.Sakit }}</div><div class="stat-lbl">Sakit</div></div></div>
+  <div class="stat-card"><div class="stat-icon bg-red"><i class="fa fa-xmark c-red"></i></div><div><div class="stat-val c-red">{{ stats.Alfa }}</div><div class="stat-lbl">Alfa</div></div></div>
+</div>
+
+{% set total = stats.Hadir + stats.Izin + stats.Sakit + stats.Alfa %}
+{% if total > 0 %}
+{% set pct = ((stats.Hadir / total) * 100)|round(1) %}
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+      <span style="font-weight:600;font-size:.9rem;">Persentase Kehadiran</span>
+      <span style="font-size:1.3rem;font-weight:800;color:{% if pct>=75 %}var(--green){% elif pct>=50 %}var(--amber){% else %}var(--red){% endif %}">{{ pct }}%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width:{{ pct }}%;background:{% if pct>=75 %}var(--green){% elif pct>=50 %}var(--amber){% else %}var(--red){% endif %};"></div>
+    </div>
+    <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem;">{{ stats.Hadir }} dari {{ total }} hari tercatat hadir</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Riwayat Absensi</span>
+    <span class="badge badge-neutral">{{ riwayat|length }} catatan</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Tanggal</th><th>Status</th></tr></thead>
+      <tbody>
+        {% if riwayat %}
+          {% for r in riwayat %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.tanggal }}</td>
+            <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--text-muted);">Belum ada riwayat absensi.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

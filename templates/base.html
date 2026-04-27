@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}Sistem Absensi Sekolah{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-icon">&#127979;</div>
+      <div class="brand-text">
+        <div class="brand-title">Sistem Absensi</div>
+        <div class="brand-sub">Sekolah Digital</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% if session.role == 'admin' %}
+        <div class="nav-section-label">Menu Utama</div>
+        <a href="{{ url_for('dashboard_admin') }}"
+           class="nav-item {% if request.endpoint=='dashboard_admin' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin_siswa') }}"
+           class="nav-item {% if 'siswa' in request.endpoint %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-users"></i> Data Siswa
+        </a>
+        <a href="{{ url_for('admin_kelas') }}"
+           class="nav-item {% if 'kelas' in request.endpoint %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-school"></i> Data Kelas
+        </a>
+        <a href="{{ url_for('admin_guru') }}"
+           class="nav-item {% if 'guru' in request.endpoint %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-chalkboard-user"></i> Data Guru
+        </a>
+        <a href="{{ url_for('admin_absensi') }}"
+           class="nav-item {% if 'absensi' in request.endpoint and session.role=='admin' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-clipboard-list"></i> Data Absensi
+        </a>
+
+      {% elif session.role == 'walikelas' %}
+        <div class="nav-section-label">Menu Utama</div>
+        <a href="{{ url_for('dashboard_walikelas') }}"
+           class="nav-item {% if request.endpoint=='dashboard_walikelas' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="{{ url_for('input_absensi') }}"
+           class="nav-item {% if request.endpoint=='input_absensi' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-pen-to-square"></i> Input Absensi
+        </a>
+        <a href="{{ url_for('lihat_absensi') }}"
+           class="nav-item {% if request.endpoint in ('lihat_absensi','rekap_siswa') %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-table-list"></i> Lihat Absensi
+        </a>
+
+      {% elif session.role == 'kepsek' %}
+        <div class="nav-section-label">Monitoring</div>
+        <a href="{{ url_for('dashboard_kepsek') }}"
+           class="nav-item {% if request.endpoint=='dashboard_kepsek' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="{{ url_for('laporan', jenis='absensi') }}"
+           class="nav-item {% if request.endpoint=='laporan' and request.args.get('jenis','absensi')=='absensi' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-clipboard-list"></i> Lap. Absensi
+        </a>
+        <a href="{{ url_for('laporan', jenis='siswa') }}"
+           class="nav-item {% if request.args.get('jenis')=='siswa' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-users"></i> Lap. Siswa
+        </a>
+        <a href="{{ url_for('laporan', jenis='guru') }}"
+           class="nav-item {% if request.args.get('jenis')=='guru' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-chalkboard-user"></i> Lap. Guru
+        </a>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Akun</div>
+        <a href="{{ url_for('profil_kepsek') }}"
+           class="nav-item {% if request.endpoint=='profil_kepsek' %}active{% endif %}"
+           onclick="closeSidebar()">
+          <i class="fa fa-id-card"></i> Profil Saya
+        </a>
+      {% endif %}
+
+      <div class="nav-divider"></div>
+      <a href="{{ url_for('ganti_password') }}"
+         class="nav-item {% if request.endpoint=='ganti_password' %}active{% endif %}"
+         onclick="closeSidebar()">
+        <i class="fa fa-key"></i> Ganti Password
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar ua-{{ session.role }}">{{ session.nama[0]|upper }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ session.nama }}</div>
+          <div class="user-role">
+            {% if session.role=='admin' %}Administrator
+            {% elif session.role=='walikelas' %}{{ session.jabatan or 'Wali Kelas' }}
+            {% else %}{{ session.jabatan or 'Kepala Sekolah' }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn-logout-sidebar"
+         onclick="return confirm('Yakin ingin keluar?')">
+        <i class="fa fa-right-from-bracket"></i> Keluar
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN AREA ═══════════════ -->
+  <div class="main-area">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <!-- Hamburger (mobile) -->
+      <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Menu">
+        <i class="fa fa-bars"></i>
+      </button>
+      <div class="topbar-title">{% block topbar_title %}{% endblock %}</div>
+      <div class="topbar-date">
+        <i class="fa fa-calendar-alt" style="margin-right:.35rem;"></i>{{ today }}
+      </div>
+      <!-- Dark / Light Mode Toggle -->
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Ganti Tema">
+        <i class="fa fa-moon" id="themeIcon"></i>
+      </button>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- Flash messages -->
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}
+          <div class="alerts">
+            {% for cat, msg in msgs %}
+              <div class="alert alert-{{ cat }}">
+                <i class="fa fa-{% if cat=='success' %}check-circle{% elif cat=='danger' %}times-circle{% elif cat=='warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+    <footer class="main-footer">
+      Sistem Absensi Sekolah &mdash; {{ now.year }}
+    </footer>
+  </div>
+
+</div><!-- /app-layout -->
+
+<script>
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('active');
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.remove('open');
+  ov.classList.remove('active');
+}
+
+// Close sidebar on ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+
+// Modal helpers
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+});
+
+
+/* ── DARK / LIGHT MODE ──────────────────────── */
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const icon = document.getElementById('themeIcon');
+  if (icon) icon.className = dark ? 'fa fa-sun' : 'fa fa-moon';
+  localStorage.setItem('siabsen-theme', dark ? 'dark' : 'light');
+}
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  applyTheme(!isDark);
+}
+// Terapkan tema tersimpan saat load
+(function(){
+  const saved = localStorage.getItem('siabsen-theme');
+  const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved ? saved === 'dark' : preferDark);
+})();
+
+// Auto-dismiss alerts after 5s
+setTimeout(() => {
+  document.querySelectorAll('.alert').forEach(el => {
+    el.style.transition = 'opacity .4s ease, transform .4s ease';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-6px)';
+    setTimeout(() => el.remove(), 400);
+  });
+}, 5000);
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
